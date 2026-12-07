@@ -19,6 +19,7 @@
     { grupo: "Candidatura", itens: [
       { rota: "universidades", texto: "Universidades" },
       { rota: "inscricoes", texto: "Minhas inscrições" },
+      { rota: "commonapp", texto: "Meu Common App", contador: contarAlertasCommonApp },
       { rota: "documentos", texto: "Documentos" },
       { rota: "perfil", texto: "Perfil" },
     ] },
@@ -39,7 +40,7 @@
 
   const TITULOS = {
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
-    inscricoes: "Minhas inscrições", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro",
+    inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
     planilhas: "Planilhas originais", fontes: "Fontes",
   };
@@ -51,12 +52,18 @@
     }).length;
   }
 
+  function contarAlertasCommonApp() {
+    return AG.commonApp ? AG.commonApp.conferir().filter(function (c) { return c.nivel === "alerta"; }).length : 0;
+  }
+
   function lerRota() {
     const partes = (location.hash || "#/painel").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
     return { nome: partes[0] || "painel", params: partes.slice(1) };
   }
 
+  let telaDoMenu = "painel";
   function desenharMenu(rotaAtual) {
+    telaDoMenu = rotaAtual;
     const nav = document.getElementById("menu-lista");
     AG.limpar(nav);
     const ativa = ROTA_DO_MENU[rotaAtual] || rotaAtual;
@@ -69,13 +76,17 @@
             href: "#/" + item.rota,
             class: "menu-link" + (item.rota === ativa ? " ativo" : ""),
             "aria-current": item.rota === ativa ? "page" : null,
-          }, el("span", null, item.texto), n ? el("span", { class: "menu-contador", "aria-label": n + " prazos nos próximos 14 dias" }, String(n)) : null));
+          }, el("span", null, item.texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : " alertas") }, String(n)) : null));
         }))
       ));
     });
   }
 
-  function desenhar() {
+  // opcoes.manterPosicao: redesenha sem voltar ao topo (usado quando o Claude muda algo)
+  function desenhar(opcoes) {
+    opcoes = opcoes && opcoes.manterPosicao ? opcoes : {};
+    const rolagem = window.scrollY;
+    AG.remontarModelo();
     const rota = lerRota();
     const tela = AG.telas[rota.nome] ? rota.nome : "painel";
     const conteudo = document.getElementById("conteudo");
@@ -91,6 +102,10 @@
     }
     const u = tela === "universidade" ? AG.modelo.porId[rota.params[0]] : null;
     document.title = (u ? u.nome : TITULOS[tela] || "Ajudante") + " | Ajudante do Gustavo";
+    if (opcoes.manterPosicao) {
+      window.scrollTo(0, rolagem);
+      return;
+    }
     document.body.classList.remove("menu-aberto");
     const botaoMenu = document.getElementById("botao-menu");
     botaoMenu.setAttribute("aria-expanded", "false");
@@ -109,6 +124,20 @@
     else desenhar();
   };
 
+  // Atualiza só os contadores do menu (ex.: alertas do Common App)
+  AG.atualizarMenu = function () {
+    desenharMenu(telaDoMenu);
+  };
+
+  // Redesenha a tela atual no mesmo lugar da rolagem
+  AG.redesenhar = function () {
+    desenhar({ manterPosicao: true });
+  };
+
+  AG.rotaAtual = function () {
+    return (location.hash || "#/painel").replace(/^#\/?/, "") || "painel";
+  };
+
   window.addEventListener("hashchange", desenhar);
   window.addEventListener("DOMContentLoaded", function () {
     const botao = document.getElementById("botao-menu");
@@ -116,6 +145,15 @@
       const aberto = document.body.classList.toggle("menu-aberto");
       botao.setAttribute("aria-expanded", aberto ? "true" : "false");
       botao.textContent = aberto ? "Fechar" : "Menu";
+    });
+    // Fecha o menu do celular com Esc
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("menu-aberto")) {
+        document.body.classList.remove("menu-aberto");
+        botao.setAttribute("aria-expanded", "false");
+        botao.textContent = "Menu";
+        botao.focus();
+      }
     });
     if (!window.PLANILHA || !window.CURADORIA) {
       document.getElementById("conteudo").appendChild(el("p", { class: "erro" },

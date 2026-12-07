@@ -121,8 +121,82 @@
     return { codigo: "sem-nota", texto: "Obrigatório, sem nota publicada" };
   };
 
+  // ---------- Ajustes feitos pelo site (por você ou pelo Claude) ----------
+  // Ficam no navegador e valem mais que a planilha e a curadoria.
+  // Para voltar ao original, apague o ajuste na página da faculdade.
+  AG.CAMPOS_AJUSTAVEIS = {
+    nome: "Nome",
+    curto: "Nome curto",
+    cidade: "Cidade",
+    tipo: "Tipo de faculdade",
+    prioridade: "Posição na sua lista",
+    grupo: "Grupo",
+    plano: "Seu plano de aplicação",
+    prazoTexto: "Prazo da aplicação",
+    resultadoTexto: "Quando sai o resultado",
+    chance: "Chance de entrar com bolsa ~100%",
+    custo: "Custo anual total",
+    aceitacao: "Taxa de aceitação",
+    cobre: "Cobre 100% da necessidade?",
+    needBlind: "Need-blind ou need-aware",
+    bolsaForm: "Formulário de bolsa",
+    bolsaPrazoTexto: "Prazo da bolsa",
+    dependeCSS: "Depende do CSS?",
+    taxa: "Taxa de inscrição",
+    sat: "Mandar o SAT?",
+    portfolio: "Portfólio de música",
+    computacao: "Computação",
+    anotacao: "O que falta",
+    oQueFazer: "O que fazer",
+    porque: "Por que essa nota",
+    fortes: "Pontos fortes",
+    fracos: "Pontos fracos",
+    aviso: "Aviso",
+  };
+
+  // Qual plano um texto indica ("5/jan (Early Decision II)" -> "Early Decision II").
+  // Se o texto cita mais de um plano ("ED II e RD: 15/jan"), devolve "".
+  AG.lerPlano = function (texto) {
+    let t = " " + AG.semAcento(texto) + " ";
+    const achados = [];
+    function tirar(re, nome) {
+      if (re.test(t)) { achados.push(nome); t = t.replace(re, " "); }
+    }
+    tirar(/early decision (ii|2)\b|\bed ?(ii|2)\b/g, "Early Decision II");
+    tirar(/restrictive early action|\brea\b/g, "Restrictive Early Action");
+    tirar(/early decision( i| 1)?\b|\bed ?(i|1)?\b/g, "Early Decision I");
+    tirar(/early action|\bea\b/g, "Early Action");
+    tirar(/regular decision|\brd\b/g, "Regular Decision");
+    tirar(/rolling/g, "Rolling");
+    return achados.length === 1 ? achados[0] : "";
+  };
+
+  function aplicarAjustes(u) {
+    const aj = AG.salvo.ler("ajustesUni", u.id, null) || {};
+    u.ajustes = aj;
+    u.original = {};
+    Object.keys(aj).forEach(function (k) {
+      if (!(k in AG.CAMPOS_AJUSTAVEIS)) return;
+      u.original[k] = u[k];
+      u[k] = k === "prioridade" ? Number(aj[k]) || u[k] : aj[k];
+    });
+    if ("inglesRegra" in aj || "inglesNota" in aj || "inglesTexto" in aj) {
+      u.original.ingles = u.ingles;
+      const ing = Object.assign({ comoLer: "mínimo", texto: "" }, u.ingles || {});
+      if ("inglesRegra" in aj) ing.regra = aj.inglesRegra;
+      if ("inglesNota" in aj) ing.det = aj.inglesNota === null || aj.inglesNota === "" ? null : Number(aj.inglesNota);
+      if ("inglesTexto" in aj) ing.texto = aj.inglesTexto;
+      if (!ing.regra) ing.regra = "obrigatorio";
+      u.ingles = ing;
+    }
+  }
+
   // ---------- Universidades ----------
-  const universidades = C.universidades.map(function (c, posicaoCuradoria) {
+  // As faculdades da curadoria + as que você adicionou pelo site.
+  function montarUniversidades() {
+  const extras = AG.salvo.ler("extras", "universidades", []);
+  const base = C.universidades.concat(extras.map(function (x) { return Object.assign({ extra: true }, x); }));
+  const universidades = base.map(function (c, posicaoCuradoria) {
     const chave = AG.chaveNome(c.nome);
     const u = {
       id: c.id,
@@ -140,10 +214,12 @@
       abas: {},
     };
 
-    ABAS_UNI.forEach(function (a) {
-      const linha = a.indice[chave];
-      if (linha) u.abas[a.nome] = { titulo: a.titulo, tabela: a.tabela, linha: linha };
-    });
+    if (!c.extra) {
+      ABAS_UNI.forEach(function (a) {
+        const linha = a.indice[chave];
+        if (linha) u.abas[a.nome] = { titulo: a.titulo, tabela: a.tabela, linha: linha };
+      });
+    }
 
     function f(nomeAba, comeco) {
       const x = u.abas[nomeAba];
@@ -187,16 +263,38 @@
     u.viagem = f("4. Clima e cidade", "Tempo de viagem");
     u.tenisCoberto = f("4. Clima e cidade", "Quadra de t");
     u.statusPlanilha = f("Minhas inscrições", "Status") || "Não comecei";
+    // Seu plano (RD, ED II...): vem da aba "Minhas inscrições"; a aba 1 lista
+    // os planos que a faculdade oferece, então só vale se citar um só.
+    u.plano = AG.lerPlano(f("Minhas inscrições", "Prazo")) || AG.lerPlano(u.prazoTexto);
     u.anotacao = f("Minhas inscrições", "Anotação");
     u.nas20 = f("Minhas inscrições", "Nas 20") || f("1. Prioridade", "Entra nas 20");
     u.grupo = /^sim/i.test(String(u.nas20)) ? "common" : "reserva";
+    if (c.extra) {
+      // Faculdade adicionada pelo site: os campos vêm de c.campos
+      u.extra = true;
+      u.adicionadaEm = c.adicionadaEm || "";
+      u.prioridade = 100 + posicaoCuradoria;
+      Object.keys(c.campos || {}).forEach(function (k) {
+        if (k in AG.CAMPOS_AJUSTAVEIS) u[k] = k === "prioridade" ? Number(c.campos[k]) || u.prioridade : c.campos[k];
+      });
+    }
+    aplicarAjustes(u);
+    if (u.grupo !== "common") u.grupo = "reserva";
     return u;
   });
 
   universidades.sort(function (a, b) { return a.prioridade - b.prioridade; });
+  return universidades;
+  }
 
-  const porId = {};
-  universidades.forEach(function (u) { porId[u.id] = u; });
+  // Id curto e único para uma faculdade nova ("Carleton College" -> "carleton")
+  AG.novoIdUniversidade = function (nome) {
+    const baseId = AG.chaveNome(nome).replace(/\s+/g, "-").slice(0, 30) || "faculdade";
+    let id = baseId;
+    let n = 2;
+    while (AG.modelo.porId[id]) id = baseId + "-" + n++;
+    return id;
+  };
 
   // Status: o que você mudou no site vale mais que a planilha
   AG.statusDe = function (u) {
@@ -238,31 +336,48 @@
   };
 
   // ---------- Prazos (eventos com data) ----------
-  const eventos = [];
-  universidades.forEach(function (u) {
-    u.prazosCuradoria.forEach(function (p, i) {
-      eventos.push({
-        id: u.id + ":" + i,
-        data: p.data,
-        tipo: p.tipo,
-        texto: p.texto,
-        aprox: !!p.aprox,
-        uni: u,
+  // Curadoria + prazos que você adicionou pelo site. Ajustes de prazo
+  // (data, texto, tipo, escondido) ficam no grupo "ajustesPrazo".
+  function montarEventos(universidades, porId) {
+    const eventos = [];
+    const ocultos = [];
+    function incluir(ev) {
+      const aj = AG.salvo.ler("ajustesPrazo", ev.id, null);
+      if (aj) {
+        ev.original = { data: ev.data, texto: ev.texto, tipo: ev.tipo, aprox: ev.aprox };
+        ev.ajustado = true;
+        if (aj.data) ev.data = aj.data;
+        if (aj.texto) ev.texto = aj.texto;
+        if (aj.tipo) ev.tipo = aj.tipo;
+        if ("aprox" in aj) ev.aprox = !!aj.aprox;
+        if (aj.oculto) { ocultos.push(ev); return; }
+      }
+      eventos.push(ev);
+    }
+    universidades.forEach(function (u) {
+      u.prazosCuradoria.forEach(function (p, i) {
+        incluir({ id: u.id + ":" + i, data: p.data, tipo: p.tipo, texto: p.texto, aprox: !!p.aprox, uni: u });
       });
     });
-  });
-  (C.eventosGerais || []).forEach(function (p, i) {
-    eventos.push({ id: "geral:" + i, data: p.data, tipo: p.tipo, texto: p.texto, detalhe: p.detalhe || "", aprox: !!p.aprox, uni: null });
-  });
-  eventos.sort(function (a, b) {
-    if (a.data !== b.data) return a.data < b.data ? -1 : 1;
-    const pa = a.uni ? a.uni.prioridade : 0;
-    const pb = b.uni ? b.uni.prioridade : 0;
-    return pa - pb;
-  });
-  universidades.forEach(function (u) {
-    u.eventos = eventos.filter(function (e) { return e.uni === u; });
-  });
+    (C.eventosGerais || []).forEach(function (p, i) {
+      incluir({ id: "geral:" + i, data: p.data, tipo: p.tipo, texto: p.texto, detalhe: p.detalhe || "", aprox: !!p.aprox, uni: null });
+    });
+    AG.salvo.ler("extras", "prazos", []).forEach(function (p) {
+      if (p.uniId && !porId[p.uniId]) return;
+      incluir({ id: p.id, data: p.data, tipo: p.tipo, texto: p.texto, detalhe: p.detalhe || "", aprox: !!p.aprox,
+        uni: p.uniId ? porId[p.uniId] : null, extra: true });
+    });
+    eventos.sort(function (a, b) {
+      if (a.data !== b.data) return a.data < b.data ? -1 : 1;
+      const pa = a.uni ? a.uni.prioridade : 0;
+      const pb = b.uni ? b.uni.prioridade : 0;
+      return pa - pb;
+    });
+    universidades.forEach(function (u) {
+      u.eventos = eventos.filter(function (e) { return e.uni === u; });
+    });
+    return { eventos: eventos, ocultos: ocultos };
+  }
 
   AG.eventoFeito = function (ev) {
     return !!AG.salvo.ler("prazosFeitos", ev.id, false);
@@ -356,10 +471,25 @@
   AG.modelo = {
     planilha: P,
     curadoria: C,
-    universidades: universidades,
-    porId: porId,
-    eventos: eventos,
+    universidades: [],
+    porId: {},
+    eventos: [],
+    eventosOcultos: [],
     abasUni: ABAS_UNI,
     aba: aba,
   };
+
+  // Monta (ou remonta, depois de um ajuste) faculdades e prazos.
+  // As telas sempre leem AG.modelo, então basta remontar e redesenhar.
+  AG.remontarModelo = function () {
+    const universidades = montarUniversidades();
+    const porId = {};
+    universidades.forEach(function (u) { porId[u.id] = u; });
+    const ev = montarEventos(universidades, porId);
+    AG.modelo.universidades = universidades;
+    AG.modelo.porId = porId;
+    AG.modelo.eventos = ev.eventos;
+    AG.modelo.eventosOcultos = ev.ocultos;
+  };
+  AG.remontarModelo();
 })();

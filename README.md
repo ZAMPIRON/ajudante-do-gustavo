@@ -28,7 +28,8 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 | Prazos | Linha do tempo de todos os prazos com data; marque como feito |
 | Universidades | As 34 faculdades com filtros e ordenação |
 | Página de cada faculdade | O que enviar (checklist), prazos, inglês, links oficiais, suas notas, resumo e **tudo** o que a planilha tem sobre ela |
-| Minhas inscrições | A tabela do artefato, com status editável e download em `.csv` |
+| Minhas inscrições | A tabela do artefato, com status editável e download em `.csv` (no celular vira cartões) |
+| Meu Common App | A lista que você escolheu no Common App, conferida com o seu plano (veja abaixo) |
 | Documentos | Lista-mestra que vale para todas (Common App, escola, cartas, inglês, bolsa, música, depois de aceito) |
 | Perfil | Seus números, atividades, cartas e onde atualizar a nota do Duolingo |
 | Dinheiro | Aba 7 da planilha + orçamento |
@@ -48,12 +49,71 @@ js/dados.js           junta planilha + curadoria + o que você salvou
 js/ui.js              pedaços de interface reaproveitados (tabelas, caixinhas, etiquetas)
 js/telas/*.js         uma tela por arquivo
 js/app.js             menu e troca de telas
+js/commonapp.js       lê a lista colada do Common App e confere com o seu plano
+js/claude-ferramentas.js  o que o Claude sabe dos seus dados e o que ele pode mudar
+js/claude.js          o chat com o Claude (botão "Falar com o Claude")
 dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mão)
 dados/curadoria.js    escrito à mão: prazos com data, inglês, documentos, links (edite à vontade)
 dados/perfil.js       seu perfil e a lista de documentos (edite à vontade)
 tipografia/           as fontes (Barlow Condensed e Public Sans), funcionam sem internet
 ferramentas/          script que atualiza dados/planilha.js a partir da planilha
 ```
+
+## Conversar com o Claude pelo site
+
+O botão **Falar com o Claude** (canto de baixo, em todas as telas) abre um chat. O Claude vê tudo o
+que está no site (planilha, prazos, status, notas, a lista do Common App) e pode **mudar** coisas:
+status, itens do "o que enviar", prazos (adicionar, mudar a data, esconder), qualquer informação de
+uma faculdade, o que ela pede de inglês, faculdades novas, tarefas, anotações e a sua nota do Duolingo.
+Com a pesquisa na web ligada, ele confere no site oficial antes de mudar um prazo ou uma regra.
+
+Exemplos: *"o que eu faço essa semana?"*, *"confira o prazo da Davidson e atualize"*,
+*"adiciona a Carleton nas 20 com Regular Decision"*, *"marca a carta do professor da Grinnell como enviada"*.
+
+Cada ação aparece no chat com um ✓, e a resposta que mudou algo ganha o botão
+**Desfazer o que o Claude mudou nesta resposta**. Na página de cada faculdade, a seção
+**Mudanças feitas pelo site** mostra cada ajuste com **Voltar ao original**.
+
+**Para funcionar:**
+
+1. Crie uma chave em [console.anthropic.com](https://console.anthropic.com/settings/keys) → *API Keys*.
+   A API é paga à parte do plano do claude.ai (põe crédito no Console). Uma conversa curta custa
+   alguns centavos de dólar; pesquisar na web custa um pouco mais.
+2. No chat, clique em **Configurar**, cole a chave e salve.
+
+A chave fica só neste navegador, guardada separada dos seus dados, e **não vai no backup**. Não use o
+chat num computador que não é seu. O chat precisa de internet: a biblioteca oficial da Anthropic
+(`@anthropic-ai/sdk`) é baixada na primeira mensagem. O modelo padrão é o Claude Opus 5.5; em
+**Configurar** dá para trocar por um mais barato (Sonnet 5.5 ou Haiku 5.5) e desligar a pesquisa na web.
+
+## Meu Common App
+
+O Common App não tem uma conexão oficial para outros sites lerem a sua conta (e você não deve dar a
+sua senha para nenhum site). Então o caminho é copiar e colar:
+
+1. Em [apply.commonapp.org](https://apply.commonapp.org), abra **My Colleges** (ou o Dashboard).
+2. `Ctrl+A`, `Ctrl+C`.
+3. No site, tela **Meu Common App**, cole e clique em **Ler minha lista**.
+
+O site reconhece as faculdades e o plano de cada uma, e avisa:
+
+- faculdade das suas 20 que não está no Common App, ou reserva que está lá;
+- mais de 20 faculdades (o limite do Common App);
+- Early Decision em mais de uma faculdade;
+- plano diferente do seu (o seu plano vem da coluna *Prazo* da aba *Minhas inscrições*);
+- prazo em menos de 7 dias com a aplicação ainda não enviada.
+
+Se ele ler algo errado, corrija na própria lista ou cole o texto no chat e peça ao Claude. O botão
+**Pedir ao Claude para revisar** pede uma análise completa. O site e o Claude **nunca mudam nada
+no Common App**: eles dizem o que mudar, e quem muda é você.
+
+## No celular
+
+O site se ajusta à tela do celular: o menu vira um botão, as tabelas viram cartões e o chat ocupa
+a tela inteira. Para abrir no celular, o site precisa estar num endereço da internet (veja
+*Publicar no GitHub Pages* abaixo e o aviso sobre dados). Cada aparelho guarda os seus próprios dados:
+use **Baixar backup** e **Restaurar de um backup** para levar tudo de um para o outro, e cole a chave
+da API de novo no celular.
 
 ## Como atualizar os dados
 
@@ -84,7 +144,8 @@ e adicione o item no `MENU` do `js/app.js`.
 
 Dá para colocar em `zampiron.github.io` como fez com o portfólio. **Antes**, lembre que tudo
 em `dados/` fica público: a planilha tem renda da família, notas e estratégia. Prefira um
-repositório privado ou apague essas informações antes de publicar.
+repositório privado ou apague essas informações antes de publicar. A chave da API **nunca** vai
+para o GitHub: ela fica só no navegador de quem colou.
 
 ## Fontes e avisos
 

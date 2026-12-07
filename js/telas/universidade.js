@@ -39,11 +39,54 @@
           el("span", null, AG.data.semana(ev.data))),
         el("span", { class: "prazo-uni-texto" },
           el("span", { class: "tag-tipo t-" + ev.tipo }, AG.TIPOS_PRAZO[ev.tipo] || ev.tipo),
-          " " + ev.texto + (ev.aprox ? " (aprox.)" : "")),
+          " " + ev.texto + (ev.aprox ? " (aprox.)" : "") + (ev.extra ? " (adicionado)" : ev.ajustado ? " (ajustado)" : "")),
         chip
       );
       return linha;
     }));
+  }
+
+  // O que foi mudado pelo site (por você ou pelo Claude), com "voltar ao original"
+  function blocoAjustes(u) {
+    const chaves = Object.keys(u.ajustes || {});
+    const prazos = u.eventos.filter(function (e) { return e.ajustado || e.extra; })
+      .concat(AG.modelo.eventosOcultos.filter(function (e) { return e.uni === u; }));
+    if (!chaves.length && !prazos.length && !u.extra) return null;
+    const rotulos = Object.assign({ inglesRegra: "Inglês: regra", inglesNota: "Inglês: nota mínima", inglesTexto: "Inglês: explicação" }, AG.CAMPOS_AJUSTAVEIS);
+    function voltar(grupo, id, campo) {
+      const atual = Object.assign({}, AG.salvo.ler(grupo, id, {}));
+      if (campo) delete atual[campo];
+      AG.salvo.escrever(grupo, id, campo && Object.keys(atual).length ? atual : null);
+      AG.aviso("Voltou ao original.");
+      AG.redesenhar();
+    }
+    const itens = chaves.map(function (k) {
+      const original = u.original && k in u.original ? u.original[k] : undefined;
+      return el("li", null,
+        el("span", null, el("strong", null, (rotulos[k] || k) + ": "), String(u.ajustes[k] === null ? "sem nota" : u.ajustes[k]),
+          original !== undefined && typeof original !== "object" && original !== "" ? el("span", { class: "fraco" }, " (antes: " + original + ")") : null),
+        el("button", { type: "button", class: "botao-icone", onclick: function () { voltar("ajustesUni", u.id, k); } }, "Voltar ao original"));
+    }).concat(prazos.map(function (e) {
+      const texto = e.extra ? "Prazo adicionado: " + AG.data.curta(e.data) + " — " + e.texto
+        : (AG.salvo.ler("ajustesPrazo", e.id, {}) || {}).oculto ? "Prazo escondido: " + e.texto : "Prazo ajustado: " + AG.data.curta(e.data) + " — " + e.texto;
+      return el("li", null, el("span", null, texto),
+        el("button", { type: "button", class: "botao-icone", onclick: function () {
+          if (e.extra) {
+            AG.salvo.escrever("extras", "prazos", AG.salvo.ler("extras", "prazos", []).filter(function (x) { return x.id !== e.id; }));
+            AG.redesenhar();
+          } else voltar("ajustesPrazo", e.id, null);
+        } }, e.extra ? "Apagar" : "Voltar ao original"));
+    }));
+    return AG.secao("Mudanças feitas pelo site",
+      el("div", null,
+        u.extra ? el("p", { class: "bloco-desc" }, "Esta faculdade foi adicionada pelo site" + (u.adicionadaEm ? " em " + AG.data.longa(u.adicionadaEm) : "") + " e não está na planilha. ",
+          el("button", { type: "button", class: "botao-icone", onclick: function () {
+            if (!confirm("Tirar a " + u.nome + " do site?")) return;
+            AG.salvo.escrever("extras", "universidades", AG.salvo.ler("extras", "universidades", []).filter(function (x) { return x.id !== u.id; }));
+            AG.irPara("#/universidades");
+          } }, "Tirar do site")) : null,
+        itens.length ? el("ul", { class: "lista-ajustes" }, itens) : null),
+      { descricao: "Valem mais que a planilha. Ficam salvas neste navegador." });
   }
 
   function blocoIngles(u) {
@@ -107,7 +150,10 @@
       ),
       el("div", { class: "uni-topo-status" },
         el("label", { class: "rotulo-campo" }, "Status da inscrição"),
-        AG.seletorStatus(u)
+        AG.seletorStatus(u),
+        AG.chat ? el("button", { type: "button", class: "botao-icone", onclick: function () {
+          AG.chat.abrir("Sobre a " + u.nome + ": ");
+        } }, "Perguntar ao Claude sobre ela") : null
       )
     ));
 
@@ -121,7 +167,8 @@
         u.anotacao ? el("p", { class: "anotacao-planilha" }, el("strong", null, "Da sua planilha: "), u.anotacao) : null,
         u.oQueFazer ? el("p", { class: "anotacao-planilha" }, el("strong", null, "O que fazer (aba 1): "), u.oQueFazer) : null,
         AG.notaSalva("notasUni", u.id, "Suas notas sobre a " + u.curto, "Ex.: e-mails enviados, dúvidas para perguntar. Não guarde senhas aqui.")
-      ))
+      )),
+      blocoAjustes(u)
     );
     const colB = el("div", { class: "uni-col" },
       AG.secao("Prazos", blocoPrazos(u)),
@@ -168,6 +215,7 @@
       const x = u.abas[a.nome];
       return AG.detalhes(a.titulo, AG.listaCampos(x.tabela.cabecalho, x.linha), false, "aba “" + a.nome + "”");
     });
+    if (!dobras.length) return;
     alvo.appendChild(AG.secao("Tudo o que está na planilha", el("div", { class: "dobras" }, dobras),
       { descricao: "Cada aba da sua planilha, só com a linha desta faculdade." }));
   };
