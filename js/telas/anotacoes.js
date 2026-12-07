@@ -23,7 +23,7 @@
       alvo.texto = texto.value;
       alvo.atualizada = Date.now();
       gravarNotas(lista);
-      quando.textContent = "Salvo neste navegador";
+      quando.textContent = "Salvo " + AG.ondeSalva();
     }, 500);
     titulo.addEventListener("input", salvar);
     texto.addEventListener("input", salvar);
@@ -38,7 +38,7 @@
 
   AG.telas.anotacoes = function (alvo) {
     alvo.appendChild(AG.cabecalhoPagina("Anotações",
-      "Notas livres e as notas que você escreveu em cada faculdade. Tudo fica salvo neste navegador."));
+      "Notas livres e as notas que você escreveu em cada faculdade. Tudo fica salvo " + AG.ondeSalva() + "."));
 
     const area = el("div", { class: "notas-grade" });
     function desenhar() {
@@ -91,7 +91,9 @@
     });
     alvo.appendChild(AG.secao("Backup dos seus dados",
       el("div", null,
-        el("p", { class: "bloco-desc" }, "Status, caixinhas marcadas e anotações ficam só neste navegador. Baixe um backup de vez em quando, e use-o para levar tudo para outro computador."),
+        el("p", { class: "bloco-desc" }, AG.nuvem.ativa
+          ? "Status, caixinhas marcadas e anotações ficam na nuvem e aparecem em todos os aparelhos. Mesmo assim, baixe um backup de vez em quando."
+          : "Status, caixinhas marcadas e anotações ficam só neste navegador. Baixe um backup de vez em quando, e use-o para levar tudo para outro computador."),
         el("div", { class: "filtros" },
           el("button", { type: "button", class: "botao", onclick: function () {
             AG.baixarArquivo("ajudante-do-gustavo-backup-" + new Date().toISOString().slice(0, 10) + ".json", AG.salvo.exportar());
@@ -99,7 +101,8 @@
           el("label", { class: "botao botao-secundario", for: "arquivo-backup" }, "Restaurar de um backup"),
           arquivo,
           el("button", { type: "button", class: "botao botao-perigo", onclick: function () {
-            if (confirm("Apagar TODOS os seus dados salvos neste navegador (status, caixinhas e anotações)? Baixe um backup antes.")) {
+            const onde = AG.nuvem.ativa ? "na nuvem, em TODOS os aparelhos da família" : "neste navegador";
+            if (confirm("Apagar TODOS os dados salvos " + onde + " (status, caixinhas e anotações)? Baixe um backup antes.")) {
               AG.salvo.apagarTudo();
               AG.aviso("Dados apagados.");
               AG.irPara(location.hash);

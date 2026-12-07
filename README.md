@@ -26,7 +26,8 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 |---|---|
 | Painel | Próximos prazos (como painel de embarque), estratégia de Early Decision, status das 20 do Common App, seu Duolingo comparado com cada faculdade, aviso do CSS Profile e sua lista de tarefas |
 | Prazos | Linha do tempo de todos os prazos com data; marque como feito |
-| Universidades | As 34 faculdades com filtros e ordenação |
+| Aprovações / Minhas mudanças | Só com o login ligado: o que a Ana Paula mudou, para o Gustavo aprovar ou recusar |
+| Universidades | As faculdades com filtros e ordenação, e o botão **Adicionar universidade** |
 | Página de cada faculdade | O que enviar (checklist), prazos, inglês, links oficiais, suas notas, resumo e **tudo** o que a planilha tem sobre ela |
 | Minhas inscrições | A tabela do artefato, com status editável e download em `.csv` (no celular vira cartões) |
 | Meu Common App | A lista que você escolheu no Common App, conferida com o seu plano (veja abaixo) |
@@ -51,6 +52,9 @@ js/telas/*.js         uma tela por arquivo
 js/app.js             menu e troca de telas
 js/commonapp.js       lê a lista colada do Common App e confere com o seu plano
 js/cambio.js          cotação do dólar ao vivo e o conversor US$ ⇄ R$
+js/nuvem.js           login, sincronização entre aparelhos e aprovações (Firebase)
+config-nuvem.js       liga o login: o firebaseConfig e quem pode entrar
+firestore.rules       regras de segurança para colar no Firebase
 js/claude-ferramentas.js  o que o Claude sabe dos seus dados e o que ele pode mudar
 js/claude.js          o chat com o Claude (botão "Falar com o Claude")
 dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mão)
@@ -86,6 +90,24 @@ A chave fica só neste navegador, guardada separada dos seus dados, e **não vai
 chat num computador que não é seu. O chat precisa de internet: a biblioteca oficial da Anthropic
 (`@anthropic-ai/sdk`) é baixada na primeira mensagem. O modelo padrão é o Claude Opus 5.5; em
 **Configurar** dá para trocar por um mais barato (Sonnet 5.5 ou Haiku 5.5) e desligar a pesquisa na web.
+
+## Adicionar universidade (nivelada com as outras)
+
+Na tela **Universidades**, clique em **+ Adicionar universidade** e escreva o nome. O site monta um
+pedido para o Claude, que você pode ler e mudar antes de mandar. Com ele, o Claude pesquisa nos sites
+oficiais e preenche **as mesmas colunas que as outras faculdades têm em cada aba da planilha**: ficha,
+prioridade, clima, perfil de quem entra, Early Decision (se houver) e notas. Ele também coloca os prazos
+com data, o inglês, o que enviar e os links.
+
+As notas de 0 a 10 (chance com bolsa, bolsa, encaixe, infraestrutura) usam a mesma régua das outras:
+o pedido mostra três faculdades da lista como exemplo. A **NOTA FINAL** é o site que calcula, com os
+pesos da linha "PESOS" da aba 0 (hoje 55 chance, 20 bolsa, 25 encaixe). A faculdade entra no ranking
+pela nota, logo antes da primeira que tem nota menor, e as de baixo descem uma posição. Ela entra como
+reserva, a não ser que você peça para entrar nas 20.
+
+O molde sai da própria planilha: se a planilha ganhar uma coluna nova, as próximas faculdades
+adicionadas já vêm com ela. **Copiar o pedido** serve para colar no claude.ai, se preferir. Uma
+faculdade adicionada só com o básico ganha, na página dela, o botão **Nivelar com as outras**.
 
 ## Meu Common App
 
@@ -123,13 +145,55 @@ A própria fonte muda a cada poucos minutos. Escolha qual dólar usar:
 Sem internet, o site usa a última cotação que deu certo e avisa. O Claude do chat também vê a
 cotação, então dá para pedir “quanto dá US$ 90 em reais no cartão?”.
 
+## Login e sincronização (você e a Ana Paula)
+
+Com o login ligado, o site pede quem está entrando (**Gustavo** ou **Ana Paula**) e a senha. Tudo o
+que alguém marca (status, caixinhas, prazos feitos, notas, tarefas, Common App, faculdades novas)
+vai para a nuvem e aparece **na hora** nos outros aparelhos.
+
+**Aprovações:** o que a Ana Paula muda já vale no site e vira um aviso para o Gustavo, como
+"Ana Paula marcou como feito “CSS Profile” na Grinnell". Na tela **Aprovações**, **Aprovar** mantém
+a mudança e **Recusar** volta ao que era antes. Ela acompanha os pedidos dela em **Minhas mudanças**.
+Se ela escrever uma nota aos poucos, o pedido é um só, com o texto final. O aviso chega com o site
+aberto, mesmo em outra aba (ligue **Avisos do navegador** na tela Aprovações). Com o site fechado,
+os pedidos esperam e o número aparece no menu quando você abrir.
+
+O login usa o **Firebase**, um serviço do Google que é de graça neste tamanho. As senhas ficam no
+Firebase, nunca no código. Para ligar (uns 15 minutos, uma vez só):
+
+1. Entre em [console.firebase.google.com](https://console.firebase.google.com) com sua conta Google
+   e crie um projeto. O Google Analytics pode ficar desligado.
+2. No projeto, adicione um app **Web** (ícone `</>`). Ele mostra um `firebaseConfig = { apiKey: …, … }`.
+   Copie esse objeto para `config-nuvem.js`, no lugar de `firebase: null`.
+3. **Authentication → Método de login**: ative **E-mail/senha**.
+4. **Authentication → Usuários → Adicionar usuário**: crie os dois logins com os e-mails de
+   `config-nuvem.js` (`gustavo.ajudante@example.com` e `anapaula.ajudante@example.com`) e as senhas
+   que vocês quiserem. O Firebase exige **pelo menos 6 caracteres**, então "123" não serve.
+   Os e-mails são inventados de propósito: o site nunca manda e-mail.
+5. **Firestore Database → Criar banco de dados**, no modo de produção (a região de São Paulo,
+   `southamerica-east1`, é a mais perto). Depois, em **Regras**, apague o que estiver lá, cole o
+   conteúdo de `firestore.rules` e clique em **Publicar**. São essas regras que deixam só vocês
+   dois lerem e mudarem os dados.
+6. Mande para o GitHub (`config-nuvem.js` pode ir: ele não tem senha).
+7. **Primeiro login:** entre como Gustavo **no computador onde estão os seus dados**. A nuvem
+   está vazia, então o site manda tudo o que já está nele. Depois entre nos outros aparelhos.
+
+Use o endereço do GitHub Pages (ou o Live Server do VS Code). Abrindo o `index.html` direto do
+disco, o login pode não funcionar. Se mudar os e-mails, mude em `config-nuvem.js` **e** em
+`firestore.rules`. Para trocar uma senha, use o console do Firebase (Authentication → Usuários).
+
+Ficam só no aparelho: os filtros das telas, as preferências do conversor de dólar, a conversa e a
+chave da API do Claude. **O login não esconde a pasta `dados/`:** a planilha publicada no GitHub
+Pages continua aberta para quem tiver o endereço (veja *Publicar no GitHub Pages*).
+
 ## No celular
 
 O site se ajusta à tela do celular: o menu vira um botão, as tabelas viram cartões e o chat ocupa
 a tela inteira. Para abrir no celular, o site precisa estar num endereço da internet (veja
-*Publicar no GitHub Pages* abaixo e o aviso sobre dados). Cada aparelho guarda os seus próprios dados:
-use **Baixar backup** e **Restaurar de um backup** para levar tudo de um para o outro, e cole a chave
-da API de novo no celular.
+*Publicar no GitHub Pages* abaixo e o aviso sobre dados). Com o login ligado, tudo sincroniza
+sozinho. Sem o login, cada aparelho guarda os seus próprios dados: use **Baixar backup** e
+**Restaurar de um backup** para levar tudo de um para o outro. A chave da API do Claude precisa ser
+colada em cada aparelho.
 
 ## Como atualizar os dados
 

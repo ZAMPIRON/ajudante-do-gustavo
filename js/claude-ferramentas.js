@@ -77,6 +77,7 @@
         ? "- Quando ele pedir para atualizar ou conferir uma informação (prazo, nota de inglês, formulário de bolsa, regra de admissão), pesquise no site oficial da faculdade antes de mudar e diga de onde veio. Se não achar uma fonte confiável, não mude: conte o que achou e o que falta confirmar."
         : "- A busca na web está desligada nesta conversa. Se ele pedir para conferir algo que não está nos dados, diga que não dá para confirmar daqui e onde ele pode conferir.",
       "- Você não consegue entrar no Common App nem em nenhuma conta dele. Do Common App você só vê a lista que ele colou no site (aparece no estado do site). Quando algo lá precisar mudar (faculdade a mais ou a menos, plano errado, Early Decision em duas), diga exatamente o que mudar e onde clicar. Se ele colar no chat o texto da página My Colleges, leia e salve com registrar_common_app.",
+      "- Para adicionar uma faculdade, use nivelar_universidade: pesquise e preencha todas as colunas que as outras têm, com a mesma régua, para ela entrar no ranking pela nota. adicionar_universidade é só para um registro rápido, sem pesquisa.",
       "- Quando ele perguntar o que fazer, olhe os prazos, os status, o que falta enviar e a lista do Common App, e sugira as próximas ações mais urgentes.",
       "- Chances, custos e notas da planilha são estimativas dele: trate como estimativas. Não invente prazos, notas ou regras; se não sabe, diga.",
       "- A planilha tem dados da família (renda) e estratégia: use para ajudar, sem repetir sem necessidade.",
@@ -209,6 +210,124 @@
   }
   const idUni = { type: "string", description: "Id da faculdade (ex.: grinnell)" };
 
+  // ---------------------------------------------------------------
+  // Molde de uma faculdade "nivelada": as mesmas colunas que as outras
+  // têm em cada aba da planilha. Sai da própria planilha, então se a
+  // planilha ganhar colunas novas, o molde ganha também.
+  // ---------------------------------------------------------------
+  const ABA_NOTA = "0. As 20 do Common App";
+  function slug(t) {
+    return AG.semAcento(t).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "coluna";
+  }
+  // Colunas que o site calcula sozinho (não pede ao Claude)
+  function colunaCalculada(h) {
+    const s = AG.semAcento(h).trim();
+    return s === "#" || s.indexOf("nota final") === 0 || s.indexOf("no ranking") !== -1 ||
+      s.indexOf("nota: encaixe") === 0 || s.indexOf("entra nas 20") === 0 || s.indexOf("nas 20") === 0 || s === "status";
+  }
+  function numero(v) {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    const n = parseFloat(String(v || "").replace(",", "."));
+    return isFinite(n) ? n : null;
+  }
+  function colunaQueComeca(cabecalho, comeco) {
+    const alvo = AG.semAcento(comeco);
+    return cabecalho.filter(function (h) { return AG.semAcento(h).indexOf(alvo) === 0; })[0] || null;
+  }
+
+  const MOLDE = {}; // "aba_..." -> { aba, colunas: { chave: cabeçalho } }
+  const ESQUEMA_PLANILHA = {};
+  AG.modelo.abasUni.forEach(function (a) {
+    if (!a.tabela) return;
+    const ref = AG.modelo.universidades.filter(function (u) { return u.abas[a.nome] && !u.extra; })[0];
+    const props = {};
+    const colunas = {};
+    a.tabela.cabecalho.forEach(function (h, i) {
+      if (i === a.col || !String(h).trim() || colunaCalculada(h)) return;
+      let k = slug(h);
+      while (colunas[k]) k += "_2";
+      colunas[k] = h;
+      const ex = ref ? String(ref.abas[a.nome].linha[i] === null || ref.abas[a.nome].linha[i] === undefined ? "" : ref.abas[a.nome].linha[i]).replace(/\s+/g, " ") : "";
+      props[k] = {
+        type: ["string", "number"],
+        description: "Coluna “" + h + "”" + (ex ? ". Ex. (" + ref.curto + "): " + (ex.length > 90 ? ex.slice(0, 90) + "…" : ex) : ""),
+      };
+    });
+    const chave = "aba_" + slug(a.nome);
+    MOLDE[chave] = { aba: a.nome, colunas: colunas };
+    ESQUEMA_PLANILHA[chave] = {
+      type: "object",
+      description: "Aba “" + a.nome + "” (" + a.titulo + ")" + (/early decision/i.test(a.nome) ? ". Só se a faculdade tem Early Decision; senão, deixe de fora." : ". Preencha todas as colunas."),
+      properties: props,
+      additionalProperties: false,
+    };
+  });
+
+  // Pesos da NOTA FINAL: a linha "PESOS (mude aqui)" da aba 0
+  function pesosDaNota() {
+    const a = AG.modelo.aba(ABA_NOTA);
+    const padrao = { chance: 55, bolsa: 20, encaixe: 25 };
+    if (!a || !a.tabela) return padrao;
+    const cab = a.tabela.cabecalho;
+    const linhaPesos = (AG.modelo.planilha.abas[ABA_NOTA] || []).filter(function (l) {
+      return l.some(function (v) { return /PESOS/.test(String(v)); });
+    })[0];
+    if (!linhaPesos) return padrao;
+    function peso(comeco) {
+      const h = colunaQueComeca(cab, comeco);
+      return h ? numero(linhaPesos[cab.indexOf(h)]) : null;
+    }
+    const p = { chance: peso("Nota: chance"), bolsa: peso("Nota: bolsa"), encaixe: peso("Nota: encaixe") };
+    return p.chance !== null && p.bolsa !== null && p.encaixe !== null ? p : padrao;
+  }
+
+  // NOTA FINAL igual à da planilha. valores = { cabeçalho: valor } da aba 0
+  function calcularNota(valores) {
+    const a = AG.modelo.aba(ABA_NOTA);
+    if (!a || !a.tabela) return null;
+    const cab = a.tabela.cabecalho;
+    function val(comeco) {
+      const h = colunaQueComeca(cab, comeco);
+      return h ? numero(valores[h]) : null;
+    }
+    const chance = val("Nota: chance");
+    const bolsa = val("Nota: bolsa");
+    const antes = val("Encaixe antes");
+    const infra = val("Nota: infraestrutura");
+    let encaixe = val("Nota: encaixe");
+    if (antes !== null && infra !== null) encaixe = Math.round(((5 * antes + infra) / 6) * 10) / 10;
+    if (chance === null || bolsa === null || encaixe === null) return null;
+    const p = pesosDaNota();
+    const nota = (p.chance * chance + p.bolsa * bolsa + p.encaixe * encaixe) / (p.chance + p.bolsa + p.encaixe);
+    return { nota: Math.round(nota * 10) / 10, encaixe: encaixe, colunaEncaixe: colunaQueComeca(cab, "Nota: encaixe"), colunaNota: colunaQueComeca(cab, "NOTA FINAL") };
+  }
+
+  // O pedido que o botão "Adicionar universidade" manda para o Claude
+  function pedidoNivelar(nome, uniId) {
+    const p = pesosDaNota();
+    const regra = AG.notasDaAba(ABA_NOTA, 0).filter(function (n) { return /^NOTA FINAL/.test(n); })[0] || "";
+    const comNota = AG.modelo.universidades.filter(function (u) { return !u.extra && numero(u.nota) !== null; })
+      .sort(function (a, b) { return numero(b.nota) - numero(a.nota); });
+    const regua = comNota.length ? [comNota[0], comNota[Math.floor(comNota.length / 2)], comNota[comNota.length - 1]] : [];
+    function linhaRegua(u) {
+      return "- " + u.nome + ": NOTA FINAL " + u.nota + " (chance com bolsa " + u.campo(ABA_NOTA, "Nota: chance") +
+        ", bolsa " + u.campo(ABA_NOTA, "Nota: bolsa") + ", encaixe antes da infraestrutura " + u.campo(ABA_NOTA, "Encaixe antes") +
+        ", infraestrutura " + u.campo(ABA_NOTA, "Nota: infraestrutura") + "; chance estimada " + u.chance + ")";
+    }
+    return [
+      (uniId ? "Nivele a " + nome + " (id " + uniId + ") com as outras faculdades da lista." : "Adicione a " + nome + " ao site, nivelada com as outras faculdades da lista."),
+      "",
+      "1. Pesquise nos sites oficiais da " + nome + " (admissão de internacionais, ajuda financeira, custo, prazos, inglês, Common Data Set) e em fontes confiáveis como o U.S. News.",
+      "2. Preencha todas as colunas de todas as abas com a ferramenta nivelar_universidade" + (uniId ? " (universidade_id " + uniId + ")" : "") + ", no mesmo formato e com a mesma régua das outras faculdades. A aba de Early Decision só entra se ela tiver ED.",
+      "3. Dê as notas de 0 a 10 (chance com bolsa ~100%, bolsa, encaixe antes da infraestrutura e infraestrutura) comparando com faculdades parecidas da lista. Régua:",
+      regua.map(linhaRegua).join("\n"),
+      "   O site calcula a NOTA FINAL com os pesos da planilha (" + p.chance + " chance, " + p.bolsa + " bolsa, " + p.encaixe + " encaixe) e coloca a faculdade no ranking pela nota." + (regra ? " Regra da planilha: " + regra : ""),
+      "4. Coloque os prazos com data (aplicação, bolsa, resultado), o que pedem de inglês (Duolingo), o que enviar além do Common App, os links oficiais e as fontes que usou.",
+      "5. Deixe como reserva, a não ser que eu peça para entrar nas 20.",
+      "6. No fim, me diga a nota, em que posição ela ficou, o que não deu para confirmar e se vale trocar alguma das 20 por ela.",
+    ].join("\n");
+  }
+
   const DEFINICOES = [
     ferramenta("mudar_status", "Muda o status da inscrição de uma faculdade no site.",
       { universidade_id: idUni, status: { type: "string", enum: AG.STATUS } }, ["universidade_id", "status"]),
@@ -246,7 +365,7 @@
     ferramenta("escrever_nota_universidade", "Escreve nas notas do Gustavo sobre uma faculdade (acrescenta no fim ou substitui).",
       { universidade_id: idUni, texto: { type: "string" }, modo: { type: "string", enum: ["acrescentar", "substituir"] } },
       ["universidade_id", "texto", "modo"]),
-    ferramenta("adicionar_universidade", "Adiciona uma faculdade nova à lista do site (fica no fim da lista).",
+    ferramenta("adicionar_universidade", "Adiciona uma faculdade nova só com o básico, sem pesquisar (fica no fim da lista). Para adicionar completa e no ranking, prefira nivelar_universidade.",
       {
         nome: { type: "string", description: "Nome oficial em inglês, como no Common App" },
         curto: { type: "string" },
@@ -257,6 +376,50 @@
         custo: { type: "string" },
         observacao: { type: "string", description: "O que falta ou por que entrou" },
       }, ["nome", "grupo"]),
+    ferramenta("nivelar_universidade",
+      "Adiciona uma faculdade nova (ou completa uma que foi adicionada pelo site) com TODAS as informações que as outras faculdades têm: uma linha em cada aba da planilha, com as mesmas colunas, mais prazos com data, inglês, o que enviar e links. O site calcula a NOTA FINAL com os pesos da planilha e coloca a faculdade no ranking pela nota. Pesquise antes nos sites oficiais. Use o mesmo formato e a mesma régua das outras faculdades (veja os exemplos de cada coluna).",
+      {
+        universidade_id: { type: "string", description: "Só para completar uma faculdade que já foi adicionada pelo site; vazio para uma nova" },
+        nome: { type: "string", description: "Nome oficial em inglês, como no Common App" },
+        curto: { type: "string", description: "Nome curto (ex.: Grinnell)" },
+        grupo: { type: "string", enum: ["common", "reserva"], description: "reserva, a não ser que o Gustavo peça para entrar nas 20" },
+        aeroporto: { type: "string", description: "Código do aeroporto mais perto (ex.: DSM)" },
+        planilha: { type: "object", description: "Uma linha por aba, com as mesmas colunas das outras faculdades", properties: ESQUEMA_PLANILHA, additionalProperties: false },
+        ingles: {
+          type: "object",
+          properties: {
+            regra: { type: "string", enum: ["obrigatorio", "opcional", "incentivado"] },
+            nota_minima: { type: "integer", description: "Nota mínima do Duolingo; 0 se não há nota publicada" },
+            como_ler: { type: "string", description: "Ex.: mínimo, mínimo preferido, média dos aprovados, sem nota publicada" },
+            texto: { type: "string" },
+            fonte: { type: "string", description: "Link oficial" },
+          },
+          required: ["regra"],
+          additionalProperties: false,
+        },
+        prazos: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              data: { type: "string", pattern: DATA, description: "AAAA-MM-DD" },
+              tipo: { type: "string", enum: TIPOS },
+              texto: { type: "string" },
+              aproximado: { type: "boolean" },
+            },
+            required: ["data", "tipo", "texto"],
+            additionalProperties: false,
+          },
+        },
+        enviar: { type: "array", items: { type: "string" }, description: "O que enviar além do Common App (formulários de bolsa, cartas, portfólio...)" },
+        links: {
+          type: "array",
+          items: { type: "object", properties: { texto: { type: "string" }, url: { type: "string" } }, required: ["texto", "url"], additionalProperties: false },
+        },
+        aviso: { type: "string", description: "Um alerta importante, se houver (ex.: não tem Computação)" },
+        info: { type: "array", items: { type: "string" }, description: "Coisas boas de saber" },
+        fontes: { type: "array", items: { type: "string" }, description: "Links usados na pesquisa" },
+      }, ["nome", "grupo", "planilha"]),
     ferramenta("remover_universidade_adicionada", "Remove uma faculdade que foi adicionada pelo site (as da planilha não podem ser removidas: mude o status para Desisti).",
       { universidade_id: idUni }, ["universidade_id"]),
     ferramenta("registrar_common_app", "Salva no site a lista do Common App do Gustavo. Use quando ele colar o texto da página My Colleges ou disser o que mudou lá. Com substituir_lista, a lista salva vira exatamente essa; sem, só atualiza ou acrescenta estas.",
@@ -314,6 +477,13 @@
       }
       return null;
     }
+    if (Array.isArray(esquema.type)) {
+      const serve = esquema.type.some(function (t) {
+        return (t === "string" && typeof valor === "string") || (t === "number" && typeof valor === "number" && isFinite(valor));
+      });
+      return serve ? null : caminho + " deveria ser " + esquema.type.join(" ou ");
+    }
+    if (esquema.type === "number" && (typeof valor !== "number" || !isFinite(valor))) return caminho + " deveria ser um número";
     if (esquema.type === "string" && typeof valor !== "string") return caminho + " deveria ser texto";
     if (esquema.type === "boolean" && typeof valor !== "boolean") return caminho + " deveria ser true/false";
     if (esquema.type === "integer" && !Number.isInteger(valor)) return caminho + " deveria ser um número inteiro";
@@ -453,6 +623,104 @@
       AG.salvo.escrever("extras", "universidades", lista);
       return { texto: e.nome + " adicionada com id " + id + ". Use adicionar_prazo para colocar os prazos com data.", acao: "Faculdade nova: " + e.nome + (e.grupo === "common" ? " (nas 20)" : " (reserva)") };
     },
+    nivelar_universidade: function (e) {
+      const lista = AG.salvo.ler("extras", "universidades", []).slice();
+      let id;
+      if (e.universidade_id) {
+        const u = uni(e.universidade_id);
+        if (!u.extra) throw new Error(u.nome + " vem da planilha: para mudar uma informação dela, use atualizar_universidade.");
+        id = u.id;
+      } else {
+        const ja = AG.modelo.universidades.filter(function (u) { return AG.chaveNome(u.nomeCompleto || u.nome) === AG.chaveNome(e.nome); })[0];
+        if (ja && !ja.extra) throw new Error(ja.nome + " já está na lista (id " + ja.id + "), vinda da planilha. Use atualizar_universidade.");
+        id = ja ? ja.id : AG.novoIdUniversidade(e.nome);
+      }
+      const existente = lista.filter(function (x) { return x.id === id; })[0] || null;
+      (e.prazos || []).forEach(function (p) { dataValida(p.data); });
+
+      // As linhas de cada aba, com os cabeçalhos de verdade
+      const linhas = {};
+      const vazias = [];
+      Object.keys(MOLDE).forEach(function (k) {
+        const m = MOLDE[k];
+        const dados = e.planilha[k];
+        if (!dados) {
+          if (!/early decision/i.test(m.aba)) vazias.push("aba inteira “" + m.aba + "”");
+          return;
+        }
+        const valores = {};
+        Object.keys(m.colunas).forEach(function (c) {
+          let v = dados[c];
+          if (typeof v === "string") v = v.trim();
+          if (v === undefined || v === "") vazias.push(m.aba + " → " + m.colunas[c]);
+          else valores[m.colunas[c]] = v;
+        });
+        linhas[m.aba] = valores;
+      });
+
+      // NOTA FINAL e "nas 20" calculados pelo site, como na planilha
+      linhas[ABA_NOTA] = linhas[ABA_NOTA] || {};
+      const calc = calcularNota(linhas[ABA_NOTA]);
+      if (calc) {
+        if (calc.colunaEncaixe) linhas[ABA_NOTA][calc.colunaEncaixe] = calc.encaixe;
+        if (calc.colunaNota) linhas[ABA_NOTA][calc.colunaNota] = calc.nota;
+      }
+      linhas["Minhas inscrições"] = linhas["Minhas inscrições"] || {};
+      AG.modelo.abasUni.forEach(function (a) {
+        if (!a.tabela || !linhas[a.nome]) return;
+        a.tabela.cabecalho.forEach(function (h) {
+          const s = AG.semAcento(h);
+          if (s.indexOf("entra nas 20") === 0 || s.indexOf("nas 20") === 0) linhas[a.nome][h] = e.grupo === "common" ? "SIM" : "Reserva (fora das 20)";
+          if (s === "status" && a.nome === "Minhas inscrições") linhas[a.nome][h] = "Não comecei";
+        });
+      });
+
+      const ing = e.ingles;
+      const obj = {
+        id: id,
+        nome: e.nome,
+        curto: e.curto || (existente && existente.curto) || e.nome.replace(/\b(University|College)\b( of)?/g, "").trim(),
+        aeroporto: e.aeroporto || "",
+        ingles: ing ? {
+          regra: ing.regra,
+          det: ing.nota_minima > 0 ? ing.nota_minima : null,
+          comoLer: ing.como_ler || (ing.nota_minima > 0 ? "mínimo" : "sem nota publicada"),
+          texto: ing.texto || "",
+          fonte: ing.fonte || "",
+        } : (existente && existente.ingles) || null,
+        prazos: (e.prazos || []).map(function (p) { return { data: p.data, tipo: p.tipo, texto: p.texto, aprox: !!p.aproximado }; }),
+        enviar: e.enviar || [],
+        links: e.links || [],
+        aviso: e.aviso || "",
+        info: e.info || [],
+        fontes: e.fontes || [],
+        linhas: linhas,
+        // Ao nivelar, as informações vêm das linhas; dos campos rápidos fica só o grupo e a posição
+        campos: Object.assign({ grupo: e.grupo }, existente && existente.campos && existente.campos.prioridade ? { prioridade: existente.campos.prioridade } : {}),
+        adicionadaEm: (existente && existente.adicionadaEm) || AG.HOJE.toISOString().slice(0, 10),
+        niveladaEm: AG.HOJE.toISOString().slice(0, 10),
+      };
+      if (existente) lista[lista.indexOf(existente)] = obj; else lista.push(obj);
+      AG.salvo.escrever("extras", "universidades", lista);
+      // Os prazos novos substituem os que tinham sido adicionados à mão para ela
+      if (existente && obj.prazos.length) {
+        const pz = AG.salvo.ler("extras", "prazos", []).filter(function (p) { return p.uniId !== id; });
+        AG.salvo.escrever("extras", "prazos", pz.length ? pz : null);
+      }
+
+      AG.remontarModelo();
+      const u = AG.modelo.porId[id];
+      const us = AG.modelo.universidades;
+      const i = us.indexOf(u);
+      const vizinhas = [us[i - 1], us[i + 1]].filter(Boolean).map(function (v) { return v.nome + " (nº " + v.prioridade + ", nota " + (v.nota || "?") + ")"; });
+      return {
+        texto: e.nome + (existente ? " nivelada" : " adicionada e nivelada") + " (id " + id + "). " +
+          (calc ? "NOTA FINAL " + calc.nota + " (encaixe " + calc.encaixe + "), " : "Sem NOTA FINAL: faltam as notas de chance, bolsa e encaixe na aba 0. ") +
+          "nº " + u.prioridade + " de " + us.length + " na lista, " + (e.grupo === "common" ? "nas 20" : "reserva") + ". Vizinhas: " + vizinhas.join(" e ") + "." +
+          (vazias.length ? " Ficaram vazias: " + vazias.slice(0, 40).join("; ") + (vazias.length > 40 ? "…" : "") + "." : " Todas as colunas preenchidas."),
+        acao: "Faculdade " + (existente ? "nivelada" : "nova") + ": " + e.nome + (calc ? " (nota " + calc.nota + ", nº " + u.prioridade + ")" : " (nº " + u.prioridade + ")"),
+      };
+    },
     remover_universidade_adicionada: function (e) {
       const u = uni(e.universidade_id);
       if (!u.extra) throw new Error(u.nome + " vem da planilha e não pode ser removida. Mude o status para Desisti.");
@@ -528,12 +796,14 @@
     },
   };
 
-  const PESQUISA_WEB = { type: "web_search_20260318", name: "web_search", max_uses: 5 };
+  function pesquisaWeb(buscas) {
+    return { type: "web_search_20260318", name: "web_search", max_uses: buscas || 5 };
+  }
 
-  AG.claudeContexto = { sistema: sistema, estado: estado };
+  AG.claudeContexto = { sistema: sistema, estado: estado, pedidoNivelar: pedidoNivelar };
   AG.claudeFerramentas = {
-    definicoes: function (comPesquisa) {
-      return comPesquisa ? DEFINICOES.concat([PESQUISA_WEB]) : DEFINICOES.slice();
+    definicoes: function (comPesquisa, buscas) {
+      return comPesquisa ? DEFINICOES.concat([pesquisaWeb(buscas)]) : DEFINICOES.slice();
     },
     // Executa uma chamada; devolve { texto, acao?, erro?, mudou }
     executar: function (nome, entrada) {

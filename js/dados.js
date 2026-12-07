@@ -219,6 +219,18 @@
         const linha = a.indice[chave];
         if (linha) u.abas[a.nome] = { titulo: a.titulo, tabela: a.tabela, linha: linha };
       });
+    } else if (c.linhas) {
+      // Faculdade nivelada pelo site: tem uma "linha" em cada aba, com as
+      // mesmas colunas das outras (c.linhas[aba][coluna] = valor)
+      ABAS_UNI.forEach(function (a) {
+        const valores = c.linhas[a.nome];
+        if (!a.tabela || !valores) return;
+        const linha = a.tabela.cabecalho.map(function (h, i) {
+          if (i === a.col) return c.nome;
+          return h in valores ? valores[h] : "";
+        });
+        u.abas[a.nome] = { titulo: a.titulo, tabela: a.tabela, linha: linha, doSite: true };
+      });
     }
 
     function f(nomeAba, comeco) {
@@ -270,10 +282,14 @@
     u.nas20 = f("Minhas inscrições", "Nas 20") || f("1. Prioridade", "Entra nas 20");
     u.grupo = /^sim/i.test(String(u.nas20)) ? "common" : "reserva";
     if (c.extra) {
-      // Faculdade adicionada pelo site: os campos vêm de c.campos
+      // Faculdade adicionada pelo site: os campos vêm de c.linhas e c.campos
       u.extra = true;
+      u.nivelada = !!c.linhas;
       u.adicionadaEm = c.adicionadaEm || "";
+      u.niveladaEm = c.niveladaEm || "";
+      u.fontes = c.fontes || [];
       u.prioridade = 100 + posicaoCuradoria;
+      u.camposExtra = c.campos || {};
       Object.keys(c.campos || {}).forEach(function (k) {
         if (k in AG.CAMPOS_AJUSTAVEIS) u[k] = k === "prioridade" ? Number(c.campos[k]) || u.prioridade : c.campos[k];
       });
@@ -283,8 +299,49 @@
     return u;
   });
 
-  universidades.sort(function (a, b) { return a.prioridade - b.prioridade; });
+  posicionar(universidades);
   return universidades;
+  }
+
+  // Ordem da lista (nº 1, 2, 3...). As da planilha seguem o # da planilha.
+  // As adicionadas pelo site entram pela NOTA FINAL: logo antes da primeira
+  // que tem nota menor. Quem tem a posição ajustada ("põe a Carleton em 5º")
+  // entra logo antes de quem hoje está nessa posição. Depois renumera 1, 2, 3...
+  function posicionar(universidades) {
+    const planilha = universidades.filter(function (u) { return !u.extra; })
+      .sort(function (a, b) { return a.prioridade - b.prioridade; });
+    const ultima = planilha.length ? planilha[planilha.length - 1].prioridade : 0;
+    universidades.forEach(function (u, i) {
+      const ajustada = u.ajustes && "prioridade" in u.ajustes;
+      const escolhida = u.extra && (ajustada || (u.camposExtra && "prioridade" in u.camposExtra));
+      if (ajustada || escolhida) {
+        u.ordem = u.prioridade - 0.5;
+      } else if (u.extra) {
+        const n = Number(u.nota);
+        if (n > 0) {
+          const abaixo = planilha.filter(function (x) { return !(Number(x.nota) >= n); })[0];
+          u.ordem = abaixo ? abaixo.prioridade - 0.5 : ultima + 0.5;
+        } else {
+          u.ordem = 1000 + i;
+        }
+      } else {
+        u.ordem = u.prioridade;
+      }
+    });
+    universidades.sort(function (a, b) { return a.ordem - b.ordem; });
+    universidades.forEach(function (u, i) {
+      u.prioridade = i + 1;
+      // Nas linhas feitas pelo site, a posição e a nota aparecem também nas abas
+      Object.keys(u.abas).forEach(function (nome) {
+        const x = u.abas[nome];
+        if (!x.doSite) return;
+        x.tabela.cabecalho.forEach(function (h, j) {
+          const hs = AG.semAcento(h);
+          if (h === "#" || hs.indexOf("no ranking") !== -1) x.linha[j] = u.prioridade;
+          else if (hs.indexOf("nota final") === 0 && u.nota !== "") x.linha[j] = u.nota;
+        });
+      });
+    });
   }
 
   // Id curto e único para uma faculdade nova ("Carleton College" -> "carleton")

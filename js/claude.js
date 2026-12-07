@@ -381,7 +381,10 @@
   // ---------------------------------------------------------------
   // Conversa com a API
   // ---------------------------------------------------------------
-  async function enviar(textoPronto) {
+  // opcoes (do botão "Adicionar universidade"): { pesquisa: true, buscas: 15 }
+  let opcoesGuardadas = null; // do botão, se a pessoa ainda tinha que colar a chave
+  async function enviar(textoPronto, opcoes) {
+    opcoes = opcoes || opcoesGuardadas || {};
     const texto = (typeof textoPronto === "string" ? textoPronto : ui.campo.value).trim();
     if (!texto || ocupado) return;
     const cfg = config();
@@ -391,14 +394,16 @@
     }
     ui.campo.value = "";
     ajustarAltura();
+    opcoesGuardadas = null;
 
     if (!conversa) {
       // Instruções e dados de base ficam fixos na conversa inteira
       // (assim o começo da conversa é sempre igual e a API reaproveita o cache)
-      conversa = { sistema: AG.claudeContexto.sistema({ pesquisa: cfg.pesquisa }), modelo: cfg.modelo, pesquisa: cfg.pesquisa, mensagens: [], exibir: [] };
+      const pesquisa = opcoes.pesquisa || cfg.pesquisa;
+      conversa = { sistema: AG.claudeContexto.sistema({ pesquisa: pesquisa }), modelo: cfg.modelo, pesquisa: pesquisa, buscas: opcoes.buscas || 5, mensagens: [], exibir: [] };
       atualizarTopo();
     }
-    const antes = AG.salvo.exportar();
+    const gravador = AG.salvo.gravador();
     document.querySelectorAll(".chat-desfazer").forEach(function (b) { b.remove(); });
 
     mostrar({ tipo: "voce", texto: texto });
@@ -421,6 +426,7 @@
       else mostrar({ tipo: "erro", texto: explicarErro(Anthropic, err) });
     } finally {
       streamAtual = null;
+      gravador.parar();
       setOcupado(false);
       salvarConversa();
     }
@@ -428,7 +434,7 @@
     if (mudou) {
       const botao = el("button", { type: "button", class: "botao-icone chat-desfazer" }, "Desfazer o que o Claude mudou nesta resposta");
       botao.addEventListener("click", function () {
-        AG.salvo.importar(antes);
+        gravador.desfazer();
         botao.remove();
         mostrar({ tipo: "nota", texto: "Mudanças desfeitas." });
         salvarConversa();
@@ -444,7 +450,7 @@
   // Devolve true se alguma coisa no site mudou.
   async function responder(Anthropic, cfg) {
     const client = new Anthropic({ apiKey: cfg.chave, dangerouslyAllowBrowser: true });
-    const ferramentas = AG.claudeFerramentas.definicoes(conversa.pesquisa);
+    const ferramentas = AG.claudeFerramentas.definicoes(conversa.pesquisa, conversa.buscas);
     let mudou = false;
     let falhasSeguidas = 0;
 
@@ -567,11 +573,27 @@
   // Para as telas usarem: AG.chat.abrir("texto", enviarJa)
   // ---------------------------------------------------------------
   AG.chat = {
-    abrir: function (texto, enviarJa) {
+    // opcoes.nova: começa uma conversa nova (pergunta antes se já tem uma)
+    // opcoes.pesquisa / opcoes.buscas: liga a pesquisa na web para essa conversa
+    abrir: function (texto, enviarJa, opcoes) {
+      opcoes = opcoes || {};
+      if (opcoes.nova && conversa && conversa.exibir.length) {
+        if (ocupado) { alternar(true); return; }
+        if (!confirm("Isso começa uma conversa nova com o Claude. A conversa atual some (o que ele mudou no site continua). Continuar?")) return;
+        conversa = null;
+        salvarConversa();
+        redesenharConversa();
+      }
+      if (opcoes.nova) atualizarTopo();
       alternar(true);
       if (texto) {
-        if (enviarJa && config().chave) enviar(texto);
-        else { ui.campo.value = texto; ajustarAltura(); ui.campo.focus(); }
+        if (enviarJa && config().chave) enviar(texto, opcoes);
+        else {
+          ui.campo.value = texto;
+          ajustarAltura();
+          ui.campo.focus();
+          if (enviarJa && !config().chave) { opcoesGuardadas = opcoes; mostrarConfig(true); }
+        }
       }
     },
   };
