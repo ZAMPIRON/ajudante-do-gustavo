@@ -1,0 +1,127 @@
+// =====================================================================
+// app.js — menu lateral e troca de telas (rotas com #)
+// Para criar uma tela nova:
+//   1. crie js/telas/minha-tela.js com AG.telas.minhaTela = function (alvo, params) {...}
+//   2. coloque o <script> dela no index.html
+//   3. adicione um item em MENU abaixo
+// =====================================================================
+(function () {
+  "use strict";
+
+  const AG = window.AG;
+  const el = AG.el;
+
+  const MENU = [
+    { grupo: "Hoje", itens: [
+      { rota: "painel", texto: "Painel" },
+      { rota: "prazos", texto: "Prazos", contador: contarPrazosProximos },
+    ] },
+    { grupo: "Candidatura", itens: [
+      { rota: "universidades", texto: "Universidades" },
+      { rota: "inscricoes", texto: "Minhas inscrições" },
+      { rota: "documentos", texto: "Documentos" },
+      { rota: "perfil", texto: "Perfil" },
+    ] },
+    { grupo: "Planos e dinheiro", itens: [
+      { rota: "dinheiro", texto: "Dinheiro" },
+      { rota: "community", texto: "Plano C: community colleges" },
+      { rota: "transferencia", texto: "Transferência" },
+    ] },
+    { grupo: "Arquivo", itens: [
+      { rota: "anotacoes", texto: "Anotações e backup" },
+      { rota: "planilhas", texto: "Planilhas originais" },
+      { rota: "fontes", texto: "Fontes" },
+    ] },
+  ];
+
+  // Qual item do menu acende em cada rota
+  const ROTA_DO_MENU = { universidade: "universidades" };
+
+  const TITULOS = {
+    painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
+    inscricoes: "Minhas inscrições", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro",
+    community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
+    planilhas: "Planilhas originais", fontes: "Fontes",
+  };
+
+  function contarPrazosProximos() {
+    return AG.modelo.eventos.filter(function (ev) {
+      const d = AG.data.diasAte(ev.data);
+      return d >= 0 && d <= 14 && ev.tipo !== "resultado" && !AG.eventoFeito(ev);
+    }).length;
+  }
+
+  function lerRota() {
+    const partes = (location.hash || "#/painel").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+    return { nome: partes[0] || "painel", params: partes.slice(1) };
+  }
+
+  function desenharMenu(rotaAtual) {
+    const nav = document.getElementById("menu-lista");
+    AG.limpar(nav);
+    const ativa = ROTA_DO_MENU[rotaAtual] || rotaAtual;
+    MENU.forEach(function (g) {
+      nav.appendChild(el("div", { class: "menu-grupo" },
+        el("p", { class: "menu-grupo-nome" }, g.grupo),
+        el("ul", null, g.itens.map(function (item) {
+          const n = item.contador ? item.contador() : 0;
+          return el("li", null, el("a", {
+            href: "#/" + item.rota,
+            class: "menu-link" + (item.rota === ativa ? " ativo" : ""),
+            "aria-current": item.rota === ativa ? "page" : null,
+          }, el("span", null, item.texto), n ? el("span", { class: "menu-contador", "aria-label": n + " prazos nos próximos 14 dias" }, String(n)) : null));
+        }))
+      ));
+    });
+  }
+
+  function desenhar() {
+    const rota = lerRota();
+    const tela = AG.telas[rota.nome] ? rota.nome : "painel";
+    const conteudo = document.getElementById("conteudo");
+    AG.limpar(conteudo);
+    desenharMenu(tela);
+    try {
+      AG.telas[tela](conteudo, rota.params);
+    } catch (erro) {
+      console.error(erro);
+      conteudo.appendChild(el("div", { class: "erro" },
+        el("h1", { class: "pagina-titulo" }, "Algo deu errado nesta tela"),
+        el("p", null, "Abra o console do navegador (F12) para ver o erro: " + erro.message)));
+    }
+    const u = tela === "universidade" ? AG.modelo.porId[rota.params[0]] : null;
+    document.title = (u ? u.nome : TITULOS[tela] || "Ajudante") + " | Ajudante do Gustavo";
+    document.body.classList.remove("menu-aberto");
+    const botaoMenu = document.getElementById("botao-menu");
+    botaoMenu.setAttribute("aria-expanded", "false");
+    botaoMenu.textContent = "Menu";
+    window.scrollTo(0, 0);
+    const h1 = conteudo.querySelector("h1, h2");
+    if (h1 && AG._jaNavegou) {
+      h1.setAttribute("tabindex", "-1");
+      h1.focus({ preventScroll: true });
+    }
+    AG._jaNavegou = true;
+  }
+
+  AG.irPara = function (hash) {
+    if (hash && hash !== location.hash) location.hash = hash;
+    else desenhar();
+  };
+
+  window.addEventListener("hashchange", desenhar);
+  window.addEventListener("DOMContentLoaded", function () {
+    const botao = document.getElementById("botao-menu");
+    botao.addEventListener("click", function () {
+      const aberto = document.body.classList.toggle("menu-aberto");
+      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+      botao.textContent = aberto ? "Fechar" : "Menu";
+    });
+    if (!window.PLANILHA || !window.CURADORIA) {
+      document.getElementById("conteudo").appendChild(el("p", { class: "erro" },
+        "Não encontrei os arquivos de dados (pasta dados/). Confira se a pasta está ao lado do index.html."));
+      return;
+    }
+    desenhar();
+  });
+})();

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajudante do Gustavo</title>
+  <meta name="description" content="Painel pessoal da candidatura às universidades dos EUA: prazos, documentos, inglês, bolsa e plano C.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2F55'/%3E%3Cpath d='M6 20l20-8-4 12-6-4-4 4v-6z' fill='%23FFC233'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <div class="via-aerea" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="lateral">
+      <div class="marca">
+        <a class="marca-nome" href="#/painel">Ajudante do Gustavo</a>
+        <p class="marca-sub">Candidatura para o outono de 2027</p>
+        <button id="botao-menu" class="botao-menu" type="button" aria-expanded="false" aria-controls="menu-lista">Menu</button>
+      </div>
+      <nav id="menu-lista" class="menu" aria-label="Seções do site"></nav>
+      <p class="lateral-rodape">Seus dados ficam só neste navegador. Faça backup em <a href="#/anotacoes">Anotações</a>.</p>
+    </aside>
+
+    <main id="conteudo" class="conteudo" tabindex="-1"></main>
+  </div>
+
+  <div id="aviso" class="aviso-flutuante" role="status" aria-live="polite"></div>
+
+  <!-- Dados (edite curadoria.js e perfil.js à vontade; planilha.js é gerado pelo script) -->
+  <script src="dados/planilha.js"></script>
+  <script src="dados/curadoria.js"></script>
+  <script src="dados/perfil.js"></script>
+
+  <!-- Código -->
+  <script src="js/base.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/telas/painel.js"></script>
+  <script src="js/telas/universidades.js"></script>
+  <script src="js/telas/universidade.js"></script>
+  <script src="js/telas/inscricoes.js"></script>
+  <script src="js/telas/prazos.js"></script>
+  <script src="js/telas/documentos.js"></script>
+  <script src="js/telas/perfil.js"></script>
+  <script src="js/telas/dinheiro.js"></script>
+  <script src="js/telas/community.js"></script>
+  <script src="js/telas/transferencia.js"></script>
+  <script src="js/telas/anotacoes.js"></script>
+  <script src="js/telas/planilhas.js"></script>
+  <script src="js/telas/fontes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
