@@ -243,12 +243,24 @@
     );
   }
 
+  // Tarefas que a Ana Paula pediu (só aparece se tiver alguma aberta, ou para ela)
+  function tarefasPedidas() {
+    const quem = AG.nuvem.usuario();
+    const ehMae = quem && !quem.aprova;
+    const abertas = AG.tarefasPedidas.pendentes();
+    if (!abertas.length && !ehMae) return null;
+    return el("div", { class: "quadro quadro-tarefas" },
+      el("h2", { class: "quadro-titulo" }, ehMae ? "Tarefas para o Gustavo" : "Tarefas que pediram para você"),
+      AG.listaTarefasPedidas(abertas.slice(0, 6), { vazio: "Nenhuma tarefa aberta." }),
+      el("a", { class: "botao-texto", href: "#/tarefas" }, ehMae ? "Pedir uma tarefa →" : (abertas.length > 6 ? "Ver todas (" + abertas.length + ") →" : "Ver todas →")));
+  }
+
   AG.telas.painel = function (alvo) {
     alvo.appendChild(painelDeEmbarque());
     const est = estrategia();
     if (est) alvo.appendChild(est);
     alvo.appendChild(el("div", { class: "grade-quadros" },
-      el("div", { class: "coluna-quadros" }, resumoDas20(), alertaCSS(), tarefas()),
+      el("div", { class: "coluna-quadros" }, resumoDas20(), alertaCSS(), tarefasPedidas(), tarefas()),
       el("div", { class: "coluna-quadros" }, resumoIngles())
     ));
   };

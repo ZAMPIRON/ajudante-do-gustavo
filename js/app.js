@@ -15,6 +15,7 @@
     { grupo: "Hoje", itens: [
       { rota: "painel", texto: "Painel" },
       { rota: "prazos", texto: "Prazos", contador: contarPrazosProximos },
+      { rota: "tarefas", texto: textoTarefas, contador: contarTarefas },
       { rota: "aprovacoes", texto: textoAprovacoes, contador: contarAprovacoes, mostrar: comLogin },
     ] },
     { grupo: "Candidatura", itens: [
@@ -43,7 +44,7 @@
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
     inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro e dólar",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
-    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações",
+    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações", tarefas: "Tarefas pedidas",
   };
 
   function contarPrazosProximos() {
@@ -63,6 +64,13 @@
   function contarAprovacoes() {
     const p = AG.nuvem.pendentes();
     return AG.nuvem.aprova() ? p.length : 0;
+  }
+
+  function textoTarefas() {
+    return comLogin() && !AG.nuvem.aprova() ? "Tarefas para o Gustavo" : "Tarefas pedidas";
+  }
+  function contarTarefas() {
+    return AG.tarefasPedidas.pendentes().length;
   }
 
   function contarAlertasCommonApp() {
@@ -90,7 +98,7 @@
             href: "#/" + item.rota,
             class: "menu-link" + (item.rota === ativa ? " ativo" : ""),
             "aria-current": item.rota === ativa ? "page" : null,
-          }, el("span", null, texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : item.rota === "aprovacoes" ? " esperando aprovação" : " alertas") }, String(n)) : null));
+          }, el("span", null, texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : item.rota === "aprovacoes" ? " esperando aprovação" : item.rota === "tarefas" ? " tarefas abertas" : " alertas") }, String(n)) : null));
         }))
       ));
     });
