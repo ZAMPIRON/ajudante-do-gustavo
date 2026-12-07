@@ -24,7 +24,7 @@ window.CONFIG_NUVEM = {
   // inventado: o site nunca manda e-mail para ele). Quem tem
   // aprova: true recebe os avisos e aprova o que os outros mudam.
   usuarios: [
-    { id: "gustavo", nome: "Gustavo", email: "gustavo.ajudante@example.com", aprova: true },
-    { id: "mae", nome: "Ana Paula", email: "anapaula.ajudante@example.com" },
+    { id: "gustavo", nome: "Gustavo", email: "gustavo.zampiron@gmail.com", aprova: true },
+    { id: "mae", nome: "Ana Paula", email: "paula.zampiron@gmail.com" },
   ],
 };
