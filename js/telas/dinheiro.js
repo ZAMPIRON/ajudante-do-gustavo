@@ -8,8 +8,12 @@
   const el = AG.el;
 
   AG.telas.dinheiro = function (alvo) {
-    alvo.appendChild(AG.cabecalhoPagina("Dinheiro",
-      "Como pagar as despesas estando lá: trabalho no campus, estágio, pesquisa. E quanto tempo sobra numa semana de aula."));
+    alvo.appendChild(AG.cabecalhoPagina("Dinheiro e dólar",
+      "Quanto vale o dólar agora, e como pagar as despesas estando lá: trabalho no campus, estágio, pesquisa."));
+
+    alvo.appendChild(AG.secao("Dólar agora", AG.conversorDolar(), {
+      descricao: "Digite um valor em dólar ou em real: o outro lado aparece na hora. A cotação se atualiza sozinha a cada minuto.",
+    }));
 
     alvo.appendChild(el("div", { class: "faixa-orcamento" },
       el("div", null,

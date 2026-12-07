@@ -24,7 +24,7 @@
       { rota: "perfil", texto: "Perfil" },
     ] },
     { grupo: "Planos e dinheiro", itens: [
-      { rota: "dinheiro", texto: "Dinheiro" },
+      { rota: "dinheiro", texto: "Dinheiro e dólar" },
       { rota: "community", texto: "Plano C: community colleges" },
       { rota: "transferencia", texto: "Transferência" },
     ] },
@@ -40,7 +40,7 @@
 
   const TITULOS = {
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
-    inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro",
+    inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro e dólar",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
     planilhas: "Planilhas originais", fontes: "Fontes",
   };

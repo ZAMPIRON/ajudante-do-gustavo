@@ -32,7 +32,7 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 | Meu Common App | A lista que você escolheu no Common App, conferida com o seu plano (veja abaixo) |
 | Documentos | Lista-mestra que vale para todas (Common App, escola, cartas, inglês, bolsa, música, depois de aceito) |
 | Perfil | Seus números, atividades, cartas e onde atualizar a nota do Duolingo |
-| Dinheiro | Aba 7 da planilha + orçamento |
+| Dinheiro e dólar | Cotação do dólar ao vivo com conversor US$ ⇄ R$, aba 7 da planilha + orçamento |
 | Plano C | Community colleges (aba 8) com o custo comparado ao seu orçamento (você pode mudar os valores) |
 | Transferência | Aba 9 + plano para os 2 anos |
 | Anotações e backup | Notas livres, notas de cada faculdade, backup |
@@ -50,6 +50,7 @@ js/ui.js              pedaços de interface reaproveitados (tabelas, caixinhas, 
 js/telas/*.js         uma tela por arquivo
 js/app.js             menu e troca de telas
 js/commonapp.js       lê a lista colada do Common App e confere com o seu plano
+js/cambio.js          cotação do dólar ao vivo e o conversor US$ ⇄ R$
 js/claude-ferramentas.js  o que o Claude sabe dos seus dados e o que ele pode mudar
 js/claude.js          o chat com o Claude (botão "Falar com o Claude")
 dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mão)
@@ -106,6 +107,21 @@ O site reconhece as faculdades e o plano de cada uma, e avisa:
 Se ele ler algo errado, corrija na própria lista ou cole o texto no chat e peça ao Claude. O botão
 **Pedir ao Claude para revisar** pede uma análise completa. O site e o Claude **nunca mudam nada
 no Common App**: eles dizem o que mudar, e quem muda é você.
+
+## Dólar agora
+
+Na tela **Dinheiro e dólar**, digite um valor em dólar ou em real e o outro lado aparece na hora.
+A cotação vem da AwesomeAPI, que é grátis e não pede cadastro, e se atualiza sozinha a cada minuto.
+A própria fonte muda a cada poucos minutos. Escolha qual dólar usar:
+
+- **Comercial**: o dólar do jornal. Serve para ter uma ideia do valor.
+- **Turismo**: o que a casa de câmbio cobra para vender dólar em espécie.
+- **Cartão internacional**: o que sai na fatura, ou seja, o dólar comercial mais a taxa do banco
+  (spread) e o IOF de 3,5%. A taxa do banco você ajusta. Se o governo mudar o IOF, troque `IOF_CARTAO`
+  em `js/cambio.js`.
+
+Sem internet, o site usa a última cotação que deu certo e avisa. O Claude do chat também vê a
+cotação, então dá para pedir “quanto dá US$ 90 em reais no cartão?”.
 
 ## No celular
 

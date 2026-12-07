@@ -128,6 +128,7 @@
     partes.push("Hoje: " + AG.data.hojeLonga() + " (" + AG.HOJE.toISOString().slice(0, 10) + ")");
     partes.push("Tela aberta: " + AG.rotaAtual());
     partes.push("Duolingo atual: " + AG.seuDuolingo());
+    if (AG.cambio && AG.cambio.resumo()) partes.push(AG.cambio.resumo() + ". Para converter, use essa cotação e diga qual usou.");
 
     partes.push("Faculdades (id: status; o que enviar feito/total; itens feitos; notas dele):\n" + us.map(function (u) {
       const itens = AG.checklistDe(u);

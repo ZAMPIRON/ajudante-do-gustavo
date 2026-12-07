@@ -750,6 +750,42 @@ h1, h2, h3 { line-height: 1.15; }
 .ca-remover { justify-self: start; }
 .ca-adicionar { margin-top: 6px; }
 
+/* ---------- Dólar agora (conversor) ---------- */
+.cambio {
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio);
+  padding: 18px 20px; display: grid; gap: 12px; max-width: 900px;
+}
+.cambio-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cambio-topo-texto { min-width: 0; }
+.cambio-taxa { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--passaporte); }
+.cambio-taxa-um { font-size: 17px; font-weight: 700; color: var(--tinta-suave); }
+.cambio-taxa-valor { font-family: var(--placa); font-weight: 700; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cambio-info { margin: 6px 0 0; font-size: 14px; color: var(--tinta-suave); }
+.cambio-fonte { display: block; font-size: 13px; }
+.cambio-erro { display: block; color: #93281e; font-weight: 700; }
+.cambio-atualizar { flex: none; }
+.cambio-modos { display: flex; flex-wrap: wrap; gap: 6px; }
+.cambio-modo {
+  font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  background: #fff; color: var(--passaporte); border: 1px solid var(--linha); border-radius: 999px; padding: 7px 14px;
+}
+.cambio-modo:hover { border-color: var(--passaporte); }
+.cambio-modo.ativo { background: var(--passaporte); color: #fff; border-color: var(--passaporte); }
+.cambio-modo:disabled { opacity: 0.45; cursor: not-allowed; }
+.cambio-explica { margin: 0; font-size: 14.5px; color: var(--tinta-suave); }
+.cambio-spread { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14.5px; }
+.cambio-spread[hidden] { display: none; }
+.cambio-spread label { font-weight: 700; }
+.cambio-spread-ajuda { flex: 1 1 260px; font-size: 13.5px; color: var(--tinta-suave); }
+.cambio-campos { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; }
+.cambio-lado { display: flex; flex-direction: column; gap: 4px; }
+.cambio-lado label { font-weight: 700; font-size: 14.5px; }
+.cambio-campo { min-width: 0; width: 100%; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 10px 12px; }
+.cambio-seta { font-size: 22px; color: var(--tinta-suave); padding-bottom: 12px; }
+.cambio-conta { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.cambio-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cambio-atalhos-rotulo { font-size: 14px; color: var(--tinta-suave); margin-right: 2px; }
+
 /* ajustes feitos pelo site (página da faculdade) */
 .lista-ajustes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .lista-ajustes li {
@@ -977,6 +1013,10 @@ body.chat-aberto .chat-abrir { display: none; }
   .regua { margin: 8px 10px 4px; }
   .ca-aviso { flex-direction: column; gap: 2px; }
   .lista-ajustes li { flex-direction: column; gap: 2px; }
+  .cambio { padding: 14px; }
+  .cambio-taxa-valor { font-size: 38px; }
+  .cambio-campos { grid-template-columns: 1fr; }
+  .cambio-seta { display: none; }
   .aviso-flutuante { left: 12px; right: 12px; bottom: 80px; max-width: none; }
   .chat-abrir { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 9px 16px 9px 12px; }
   .chat-topo { padding-left: 14px; }
@@ -987,7 +1027,7 @@ body.chat-aberto .chat-abrir { display: none; }
 
 /* Telas de toque: alvos maiores para o dedo */
 @media (pointer: coarse) {
-  .botao, .campo-select, .campo-texto, .select-status, .chat-botao-topo { min-height: 44px; }
+  .botao, .campo-select, .campo-texto, .select-status, .chat-botao-topo, .cambio-modo { min-height: 44px; }
   .botao-icone { padding: 10px 8px; }
   .menu-link { padding: 11px 12px; }
   .chat-sugestao { padding: 9px 14px; }
