@@ -15,6 +15,7 @@
     { grupo: "Hoje", itens: [
       { rota: "painel", texto: "Painel" },
       { rota: "prazos", texto: "Prazos", contador: contarPrazosProximos },
+      { rota: "aprovacoes", texto: textoAprovacoes, contador: contarAprovacoes, mostrar: comLogin },
     ] },
     { grupo: "Candidatura", itens: [
       { rota: "universidades", texto: "Universidades" },
@@ -42,7 +43,7 @@
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
     inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro e dólar",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
-    planilhas: "Planilhas originais", fontes: "Fontes",
+    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações",
   };
 
   function contarPrazosProximos() {
@@ -50,6 +51,18 @@
       const d = AG.data.diasAte(ev.data);
       return d >= 0 && d <= 14 && ev.tipo !== "resultado" && !AG.eventoFeito(ev);
     }).length;
+  }
+
+  // Só com o login ligado (config-nuvem.js)
+  function comLogin() {
+    return AG.nuvem && AG.nuvem.ativa && AG.nuvem.usuario();
+  }
+  function textoAprovacoes() {
+    return AG.nuvem.aprova() ? "Aprovações" : "Minhas mudanças";
+  }
+  function contarAprovacoes() {
+    const p = AG.nuvem.pendentes();
+    return AG.nuvem.aprova() ? p.length : 0;
   }
 
   function contarAlertasCommonApp() {
@@ -70,13 +83,14 @@
     MENU.forEach(function (g) {
       nav.appendChild(el("div", { class: "menu-grupo" },
         el("p", { class: "menu-grupo-nome" }, g.grupo),
-        el("ul", null, g.itens.map(function (item) {
+        el("ul", null, g.itens.filter(function (item) { return !item.mostrar || item.mostrar(); }).map(function (item) {
           const n = item.contador ? item.contador() : 0;
+          const texto = typeof item.texto === "function" ? item.texto() : item.texto;
           return el("li", null, el("a", {
             href: "#/" + item.rota,
             class: "menu-link" + (item.rota === ativa ? " ativo" : ""),
             "aria-current": item.rota === ativa ? "page" : null,
-          }, el("span", null, item.texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : " alertas") }, String(n)) : null));
+          }, el("span", null, texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : item.rota === "aprovacoes" ? " esperando aprovação" : " alertas") }, String(n)) : null));
         }))
       ));
     });
@@ -160,6 +174,7 @@
         "Não encontrei os arquivos de dados (pasta dados/). Confira se a pasta está ao lado do index.html."));
       return;
     }
-    desenhar();
+    // Com o login ligado, espera a pessoa entrar e os dados chegarem
+    AG.nuvem.iniciar(desenhar);
   });
 })();

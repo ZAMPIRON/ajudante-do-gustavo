@@ -79,14 +79,20 @@
     }));
     return AG.secao("Mudanças feitas pelo site",
       el("div", null,
-        u.extra ? el("p", { class: "bloco-desc" }, "Esta faculdade foi adicionada pelo site" + (u.adicionadaEm ? " em " + AG.data.longa(u.adicionadaEm) : "") + " e não está na planilha. ",
+        u.extra ? el("p", { class: "bloco-desc" }, "Esta faculdade foi adicionada pelo site" + (u.adicionadaEm ? " em " + AG.data.longa(u.adicionadaEm) : "") + " e não está na planilha" +
+          (u.nivelada ? ". O Claude pesquisou e preencheu as mesmas colunas das outras" + (u.niveladaEm ? " em " + AG.data.longa(u.niveladaEm) : "") + ". " : ". Ainda falta pesquisar o resto das informações. "),
+          AG.chat ? el("button", { type: "button", class: "botao-icone", onclick: function () {
+            AG.chat.abrir(AG.claudeContexto.pedidoNivelar(u.nome, u.id), true, AG.OPCOES_NIVELAR);
+          } }, u.nivelada ? "Pesquisar de novo" : "Nivelar com as outras") : null, " ",
           el("button", { type: "button", class: "botao-icone", onclick: function () {
             if (!confirm("Tirar a " + u.nome + " do site?")) return;
             AG.salvo.escrever("extras", "universidades", AG.salvo.ler("extras", "universidades", []).filter(function (x) { return x.id !== u.id; }));
             AG.irPara("#/universidades");
           } }, "Tirar do site")) : null,
-        itens.length ? el("ul", { class: "lista-ajustes" }, itens) : null),
-      { descricao: "Valem mais que a planilha. Ficam salvas neste navegador." });
+        itens.length ? el("ul", { class: "lista-ajustes" }, itens) : null,
+        u.extra && u.fontes && u.fontes.length ? el("p", { class: "bloco-desc" }, "Fontes da pesquisa: ",
+          u.fontes.map(function (f, i) { return [i ? " · " : "", el("a", { href: f, target: "_blank", rel: "noopener" }, f.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))]; })) : null),
+      { descricao: "Valem mais que a planilha. Ficam salvas " + AG.ondeSalva() + "." });
   }
 
   function blocoIngles(u) {
@@ -162,7 +168,7 @@
 
     // Duas colunas: o que enviar | prazos + inglês
     const colA = el("div", { class: "uni-col" },
-      AG.secao("O que enviar", blocoChecklist(u), { descricao: "Marque conforme for fazendo. Fica salvo neste navegador." }),
+      AG.secao("O que enviar", blocoChecklist(u), { descricao: "Marque conforme for fazendo. Fica salvo " + AG.ondeSalva() + "." }),
       AG.secao("Anotações", el("div", null,
         u.anotacao ? el("p", { class: "anotacao-planilha" }, el("strong", null, "Da sua planilha: "), u.anotacao) : null,
         u.oQueFazer ? el("p", { class: "anotacao-planilha" }, el("strong", null, "O que fazer (aba 1): "), u.oQueFazer) : null,

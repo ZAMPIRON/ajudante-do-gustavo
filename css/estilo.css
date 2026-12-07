@@ -786,6 +786,68 @@ h1, h2, h3 { line-height: 1.15; }
 .cambio-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cambio-atalhos-rotulo { font-size: 14px; color: var(--tinta-suave); margin-right: 2px; }
 
+/* ---------- Login ---------- */
+body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { display: none !important; }
+.login {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+  padding: 24px 16px; padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.login-cartao {
+  width: min(420px, 100%); background: var(--cartao); border: 1px solid var(--linha-suave);
+  border-radius: 14px; box-shadow: 0 12px 40px rgba(19, 36, 64, 0.12); overflow: hidden;
+}
+.login-marca {
+  margin: 0; padding: 16px 22px; background: var(--passaporte); color: #fff;
+  font-family: var(--placa); font-weight: 700; font-size: 26px; border-bottom: 3px solid var(--ambar);
+}
+.login-cartao > :not(.login-marca) { padding: 20px 22px 24px; }
+.login-form { display: grid; gap: 10px; }
+.login-titulo { margin: 0 0 4px; font-family: var(--placa); font-size: 28px; color: var(--passaporte); }
+.login-quem { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.login-pessoa {
+  font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; min-height: 52px;
+  background: #fff; color: var(--passaporte); border: 2px solid var(--linha); border-radius: 10px; padding: 10px;
+}
+.login-pessoa:hover { border-color: var(--passaporte); }
+.login-pessoa.ativo { background: var(--passaporte); color: #fff; border-color: var(--passaporte); box-shadow: inset 0 -3px 0 var(--ambar); }
+.login-rotulo { font-weight: 700; margin-top: 6px; }
+.login-form .campo-texto { min-width: 0; width: 100%; font-size: 17px; }
+.login-erro { margin: 0; min-height: 1.4em; color: #93281e; font-weight: 700; font-size: 14.5px; }
+.login-entrar { width: 100%; font-size: 17px; padding: 12px; }
+.login-carregando { margin: 0; color: var(--tinta-suave); }
+.login-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* quem entrou (rodapé do menu) */
+.lateral-rodape .lateral-usuario, .lateral-rodape .lateral-sinc { display: block; }
+.lateral-sinc { margin-top: 2px; }
+.lateral-sinc-erro, .lateral-sinc-offline { color: var(--ambar); }
+.lateral-rodape .lateral-sair { color: #fff; padding: 6px 0 0; text-decoration: underline; }
+
+/* ---------- Adicionar universidade ---------- */
+.pagina-acoes { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.add-uni {
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-left: 4px solid var(--ambar);
+  border-radius: var(--raio); padding: 16px 18px; margin: 0 0 20px; display: grid; gap: 8px; max-width: 900px;
+}
+.add-uni[hidden] { display: none; }
+.add-uni .bloco-desc { margin: 0; }
+.add-uni .campo-texto { min-width: 0; width: 100%; }
+.add-uni-pedido { font-size: 14px; line-height: 1.45; resize: vertical; }
+.add-uni-erro { margin: 0; min-height: 1.2em; color: #93281e; font-weight: 700; }
+.add-uni .filtros { margin: 0; }
+
+/* ---------- Aprovações ---------- */
+.aprov-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 900px; }
+.aprov-item {
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-left: 4px solid var(--seg-andamento);
+  border-radius: 8px; padding: 10px 14px; display: grid; gap: 4px;
+}
+.aprov-aprovada { border-left-color: var(--verde); }
+.aprov-recusada { border-left-color: var(--vermelho); }
+.aprov-texto { margin: 0; font-size: 15.5px; overflow-wrap: anywhere; }
+.aprov-meta { margin: 0; font-size: 13.5px; color: var(--tinta-suave); }
+.aprov-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
 /* ajustes feitos pelo site (página da faculdade) */
 .lista-ajustes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .lista-ajustes li {

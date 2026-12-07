@@ -52,6 +52,53 @@
     );
   }
 
+  // Opções do chat para pesquisar uma faculdade inteira (várias buscas na web)
+  AG.OPCOES_NIVELAR = { nova: true, pesquisa: true, buscas: 15 };
+
+  // "Adicionar universidade": monta o pedido para o Claude pesquisar e
+  // preencher tudo o que as outras faculdades têm (e dar a nota)
+  function painelAdicionar() {
+    const nome = el("input", { type: "text", class: "campo-texto", id: "nova-uni-nome", placeholder: "Ex.: Carleton College", autocomplete: "off" });
+    const pedido = el("textarea", { class: "campo-texto add-uni-pedido", id: "nova-uni-pedido", rows: 12 });
+    let editado = false;
+    function atualizar() {
+      if (editado) return;
+      const n = nome.value.trim();
+      pedido.value = n ? AG.claudeContexto.pedidoNivelar(n) : "";
+    }
+    nome.addEventListener("input", atualizar);
+    pedido.addEventListener("input", function () { editado = true; });
+    const erro = el("p", { class: "add-uni-erro", role: "alert" });
+    function conferir() {
+      const n = nome.value.trim();
+      if (!n) { erro.textContent = "Escreva o nome da faculdade."; nome.focus(); return null; }
+      const ja = AG.modelo.universidades.filter(function (u) { return AG.chaveNome(u.nomeCompleto || u.nome) === AG.chaveNome(n); })[0];
+      if (ja && !ja.extra) { erro.textContent = "A " + ja.nome + " já está na lista."; return null; }
+      erro.textContent = "";
+      if (!pedido.value.trim()) atualizar();
+      return pedido.value.trim();
+    }
+    return el("div", { class: "add-uni", id: "add-uni", hidden: true },
+      el("h2", { class: "quadro-titulo" }, "Adicionar universidade"),
+      el("p", { class: "bloco-desc" }, "O Claude pesquisa nos sites oficiais e preenche tudo o que as outras faculdades têm: as colunas de cada aba da planilha, prazos, inglês, o que enviar e links. Ele dá as notas com a mesma régua e o site calcula a NOTA FINAL e coloca a faculdade no ranking."),
+      el("label", { for: "nova-uni-nome", class: "rotulo-campo" }, "Nome da faculdade (em inglês, como no Common App)"),
+      nome,
+      el("label", { for: "nova-uni-pedido", class: "rotulo-campo" }, "O pedido que vai para o Claude (pode mudar)"),
+      pedido,
+      erro,
+      el("div", { class: "filtros" },
+        el("button", { type: "button", class: "botao", onclick: function () {
+          const texto = conferir();
+          if (texto) AG.chat.abrir(texto, true, AG.OPCOES_NIVELAR);
+        } }, "Pesquisar e adicionar com o Claude"),
+        el("button", { type: "button", class: "botao botao-secundario", onclick: function (e) {
+          const texto = conferir();
+          if (!texto) return;
+          navigator.clipboard.writeText(texto).then(function () { AG.aviso("Pedido copiado."); }, function () { pedido.select(); AG.aviso("Selecionei o pedido: copie com Ctrl+C."); });
+        } }, "Copiar o pedido")),
+      el("p", { class: "nota-rodape" }, "Ele faz várias pesquisas na web, então leva alguns minutos e custa mais que uma pergunta normal. Tudo o que ele mudar pode ser desfeito pelo chat ou na página da faculdade."));
+  }
+
   AG.telas.universidades = function (alvo) {
     const filtros = {
       busca: AG.salvo.ler("filtros", "uniBusca", ""),
@@ -60,8 +107,17 @@
       ordem: AG.salvo.ler("filtros", "uniOrdem", "prioridade"),
     };
 
+    const painel = painelAdicionar();
+    const botaoAdicionar = el("button", { type: "button", class: "botao", "aria-expanded": "false", "aria-controls": "add-uni", onclick: function () {
+      painel.hidden = !painel.hidden;
+      botaoAdicionar.setAttribute("aria-expanded", painel.hidden ? "false" : "true");
+      botaoAdicionar.textContent = painel.hidden ? "+ Adicionar universidade" : "Fechar";
+      if (!painel.hidden) document.getElementById("nova-uni-nome").focus();
+    } }, "+ Adicionar universidade");
     alvo.appendChild(AG.cabecalhoPagina("Universidades",
-      "As 20 que estão no seu Common App e as reservas. Clique numa faculdade para ver o que enviar, os prazos e tudo o que está na planilha."));
+      "As 20 que estão no seu Common App e as reservas. Clique numa faculdade para ver o que enviar, os prazos e tudo o que está na planilha.",
+      AG.chat ? el("div", { class: "pagina-acoes" }, botaoAdicionar) : null));
+    if (AG.chat) alvo.appendChild(painel);
 
     const busca = el("input", { type: "search", class: "campo-texto", value: filtros.busca, placeholder: "Buscar por nome ou cidade", "aria-label": "Buscar universidade" });
     const grupo = el("select", { class: "campo-select", "aria-label": "Grupo" },

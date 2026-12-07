@@ -1,0 +1,40 @@
+// Regras do Firestore para o Ajudante do Gustavo.
+// Cole no console do Firebase: Firestore Database → Regras → Publicar.
+// Se mudar os e-mails em config-nuvem.js, mude aqui também.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    function gustavo() {
+      return request.auth != null && request.auth.token.email == 'gustavo.ajudante@example.com';
+    }
+    function familia() {
+      return request.auth != null && request.auth.token.email in [
+        'gustavo.ajudante@example.com',
+        'anapaula.ajudante@example.com'
+      ];
+    }
+
+    // O que está salvo no site: só a família lê e escreve
+    match /dados/{id} {
+      allow read, write: if familia();
+    }
+
+    // Pedidos de aprovação
+    match /mudancas/{id} {
+      allow read: if familia();
+      // Cada um cria pedidos no próprio nome, sempre como pendente
+      allow create: if familia()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pendente';
+      // Só o Gustavo aprova ou recusa; quem criou pode atualizar o próprio
+      // pedido enquanto ele está pendente (sem aprovar sozinho)
+      allow update: if gustavo() || (familia()
+        && resource.data.email == request.auth.token.email
+        && resource.data.status == 'pendente'
+        && request.resource.data.status == 'pendente');
+      allow delete: if gustavo() || (familia()
+        && resource.data.email == request.auth.token.email
+        && resource.data.status == 'pendente');
+    }
+  }
+}

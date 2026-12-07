@@ -100,7 +100,7 @@
     area.value = AG.salvo.ler(grupo, id, "");
     const salvar = AG.depois(function () {
       const ok = AG.salvo.escrever(grupo, id, area.value.trim() ? area.value : null);
-      estado.textContent = ok ? "Salvo neste navegador" : "Não consegui salvar (o navegador bloqueou)";
+      estado.textContent = ok ? "Salvo " + AG.ondeSalva() : "Não consegui salvar (o navegador bloqueou)";
     }, 500);
     area.addEventListener("input", function () {
       estado.textContent = "Salvando…";
