@@ -174,6 +174,10 @@
         u.oQueFazer ? el("p", { class: "anotacao-planilha" }, el("strong", null, "O que fazer (aba 1): "), u.oQueFazer) : null,
         AG.notaSalva("notasUni", u.id, "Suas notas sobre a " + u.curto, "Ex.: e-mails enviados, dúvidas para perguntar. Não guarde senhas aqui.")
       )),
+      AG.secao("Tarefas sobre ela", el("div", null,
+        AG.listaTarefasPedidas(AG.tarefasPedidas.daUni(u.id), { semUni: true, vazio: "Nenhuma tarefa pedida sobre a " + u.curto + "." }),
+        el("a", { class: "botao-texto", href: "#/tarefas/" + u.id },
+          AG.nuvem.usuario() && !AG.nuvem.aprova() ? "Pedir ao Gustavo uma tarefa sobre a " + u.curto + " →" : "Adicionar uma tarefa sobre a " + u.curto + " →"))),
       blocoAjustes(u)
     );
     const colB = el("div", { class: "uni-col" },

@@ -24,6 +24,8 @@
   const CFG = window.CONFIG_NUVEM || {};
   const VERSAO_FIREBASE = "13.4.0";
   const GRUPOS_LOCAIS = ["filtros", "cambio"];
+  // Sincronizam, mas não viram pedido de aprovação (têm aviso próprio)
+  const GRUPOS_SEM_APROVACAO = ["tarefasPedidas"];
   const CHAVE_ULTIMO = "ajudante-do-gustavo:ultimo-login";
 
   const ativa = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId && (CFG.usuarios || []).length);
@@ -210,7 +212,7 @@
       ? fs.deleteDoc(ref)
       : fs.setDoc(ref, { grupo: grupo, chave: chave, valor: json(depois), por: usuario.id, em: fs.serverTimestamp() });
     pedido.catch(erroDeEscrita);
-    if (!usuario.aprova) registrarMudanca(grupo, chave, antes, depois);
+    if (!usuario.aprova && GRUPOS_SEM_APROVACAO.indexOf(grupo) === -1) registrarMudanca(grupo, chave, antes, depois);
   }
 
   function erroDeEscrita(e) {
@@ -312,7 +314,9 @@
           if (ch.doc.metadata.hasPendingWrites) return; // eco do que eu mesmo mandei
           const d = ch.doc.data();
           if (!d.grupo || GRUPOS_LOCAIS.indexOf(d.grupo) !== -1) return;
-          AG.salvo.aplicarRemoto(d.grupo, d.chave, ch.type === "removed" ? undefined : deJson(d.valor));
+          const novo = ch.type === "removed" ? undefined : deJson(d.valor);
+          if (d.grupo === "tarefasPedidas") avisarTarefa(AG.salvo.ler(d.grupo, d.chave, undefined), novo);
+          AG.salvo.aplicarRemoto(d.grupo, d.chave, novo);
           mudou = true;
         });
         if (mudou) agendarRedesenho();
@@ -376,12 +380,25 @@
   }
 
   function notificar(m) {
-    const texto = m.porNome + " " + m.descricao;
+    avisarTexto(m.porNome + " " + m.descricao, "#/aprovacoes", "mudanca-" + m.quando);
+  }
+
+  // Tarefa pedida que chegou do outro aparelho: nova (para o Gustavo) ou feita (para quem pediu)
+  function avisarTarefa(antes, depois) {
+    if (!usuario || !depois) return;
+    if (!antes && depois.por !== usuario.id && usuario.aprova) {
+      avisarTexto((depois.porNome || "Alguém") + " pediu uma tarefa: “" + cortar(depois.texto, 120) + "”", "#/tarefas", "tarefa-" + depois.criadaEm);
+    } else if (antes && !antes.feita && depois.feita && depois.por === usuario.id) {
+      avisarTexto((depois.feitaPor || "O Gustavo") + " fez a tarefa: “" + cortar(depois.texto, 120) + "”", "#/tarefas", "feita-" + depois.feitaEm);
+    }
+  }
+
+  function avisarTexto(texto, rota, tag) {
     AG.aviso(texto);
     try {
       if (window.Notification && Notification.permission === "granted" && document.hidden) {
-        const n = new Notification("Ajudante do Gustavo", { body: texto, tag: "mudanca-" + m.quando });
-        n.onclick = function () { window.focus(); location.hash = "#/aprovacoes"; n.close(); };
+        const n = new Notification("Ajudante do Gustavo", { body: texto, tag: tag });
+        n.onclick = function () { window.focus(); location.hash = rota; n.close(); };
       }
     } catch (e) { /* celular sem suporte: fica o aviso dentro do site */ }
   }

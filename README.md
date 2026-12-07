@@ -26,6 +26,7 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 |---|---|
 | Painel | Próximos prazos (como painel de embarque), estratégia de Early Decision, status das 20 do Common App, seu Duolingo comparado com cada faculdade, aviso do CSS Profile e sua lista de tarefas |
 | Prazos | Linha do tempo de todos os prazos com data; marque como feito |
+| Tarefas pedidas / Tarefas para o Gustavo | O que a Ana Paula pede para o Gustavo fazer (com faculdade e prazo, se quiser); ele marca quando terminar |
 | Aprovações / Minhas mudanças | Só com o login ligado: o que a Ana Paula mudou, para o Gustavo aprovar ou recusar |
 | Universidades | As faculdades com filtros e ordenação, e o botão **Adicionar universidade** |
 | Página de cada faculdade | O que enviar (checklist), prazos, inglês, links oficiais, suas notas, resumo e **tudo** o que a planilha tem sobre ela |
@@ -52,6 +53,7 @@ js/telas/*.js         uma tela por arquivo
 js/app.js             menu e troca de telas
 js/commonapp.js       lê a lista colada do Common App e confere com o seu plano
 js/cambio.js          cotação do dólar ao vivo e o conversor US$ ⇄ R$
+js/tarefas-pedidas.js tarefas que a Ana Paula pede ao Gustavo
 js/nuvem.js           login, sincronização entre aparelhos e aprovações (Firebase)
 config-nuvem.js       liga o login: o firebaseConfig e quem pode entrar
 firestore.rules       regras de segurança para colar no Firebase
@@ -181,6 +183,12 @@ Firebase, nunca no código. Para ligar (uns 15 minutos, uma vez só):
 Use o endereço do GitHub Pages (ou o Live Server do VS Code). Abrindo o `index.html` direto do
 disco, o login pode não funcionar. Se mudar os e-mails, mude em `config-nuvem.js` **e** em
 `firestore.rules`. Para trocar uma senha, use o console do Firebase (Authentication → Usuários).
+
+**Tarefas pedidas:** em **Tarefas para o Gustavo** a Ana Paula escreve o que ele precisa fazer
+("dar uma olhada no site de bolsa da Grinnell"), pode escolher a faculdade e um prazo. O Gustavo vê
+as tarefas no painel, na página da faculdade e em **Tarefas pedidas**, com o número no menu. Ele
+recebe um aviso quando chega uma tarefa nova e ela recebe um aviso quando ele marca como feita.
+Essas tarefas não passam pela aprovação. No chat, dá para pedir: *"pede pro Gustavo ver a Pomona até sexta"*.
 
 Ficam só no aparelho: os filtros das telas, as preferências do conversor de dólar, a conversa e a
 chave da API do Claude. **O login não esconde a pasta `dados/`:** a planilha publicada no GitHub

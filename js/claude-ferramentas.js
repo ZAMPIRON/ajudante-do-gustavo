@@ -128,6 +128,12 @@
     const partes = [];
     partes.push("Hoje: " + AG.data.hojeLonga() + " (" + AG.HOJE.toISOString().slice(0, 10) + ")");
     partes.push("Tela aberta: " + AG.rotaAtual());
+    const quem = AG.nuvem && AG.nuvem.usuario();
+    if (quem) partes.push("Quem está usando o site e falando com você agora: " + quem.nome + (quem.aprova ? " (o próprio Gustavo)" : " (mãe do Gustavo; o que ela muda vira um pedido de aprovação para ele, menos as tarefas pedidas)"));
+    const pedidas = AG.tarefasPedidas.todas();
+    partes.push("Tarefas pedidas ao Gustavo (id: [x] feita, texto, faculdade, prazo, quem pediu):\n" + (pedidas.map(function (t) {
+      return "  " + t.id + ": [" + (t.feita ? "x" : " ") + "] " + t.texto + (t.uniId ? " — " + t.uniId : "") + (t.prazo ? " — até " + t.prazo : "") + (t.porNome ? " — " + t.porNome : "");
+    }).join("\n") || "  nenhuma"));
     partes.push("Duolingo atual: " + AG.seuDuolingo());
     if (AG.cambio && AG.cambio.resumo()) partes.push(AG.cambio.resumo() + ". Para converter, use essa cotação e diga qual usou.");
 
@@ -440,7 +446,15 @@
         remover: { type: "array", items: { type: "string" }, description: "Ids para tirar da lista salva" },
         substituir_lista: { type: "boolean" },
       }, ["itens"]),
-    ferramenta("adicionar_tarefa", "Adiciona uma tarefa à lista do painel.", { texto: { type: "string" } }, ["texto"]),
+    ferramenta("adicionar_tarefa", "Adiciona uma tarefa à lista pessoal do painel do Gustavo.", { texto: { type: "string" } }, ["texto"]),
+    ferramenta("pedir_tarefa", "Cria uma tarefa pedida ao Gustavo (tela Tarefas pedidas), com faculdade e prazo opcionais. Use quando a Ana Paula pedir para o Gustavo fazer algo, ou quando ele pedir para lembrar algo que alguém pediu. Quem pediu é quem está usando o site.",
+      {
+        texto: { type: "string", description: "O que ele precisa fazer, curto e claro" },
+        universidade_id: { type: "string", description: "Id da faculdade, se for sobre uma" },
+        prazo: { type: "string", pattern: DATA, description: "AAAA-MM-DD, se tiver" },
+      }, ["texto"]),
+    ferramenta("marcar_tarefa_pedida", "Marca ou desmarca como feita uma tarefa pedida (pelo id, ex.: t1abc).",
+      { tarefa_id: { type: "string" }, feita: { type: "boolean" } }, ["tarefa_id", "feita"]),
     ferramenta("marcar_tarefa", "Marca ou desmarca uma tarefa pelo número dela na lista (começa em 1).",
       { numero: { type: "integer" }, feita: { type: "boolean" } }, ["numero", "feita"]),
     ferramenta("criar_anotacao", "Cria uma anotação livre (tela Anotações).", { titulo: { type: "string" }, texto: { type: "string" } }, ["titulo", "texto"]),
@@ -720,6 +734,18 @@
           (vazias.length ? " Ficaram vazias: " + vazias.slice(0, 40).join("; ") + (vazias.length > 40 ? "…" : "") + "." : " Todas as colunas preenchidas."),
         acao: "Faculdade " + (existente ? "nivelada" : "nova") + ": " + e.nome + (calc ? " (nota " + calc.nota + ", nº " + u.prioridade + ")" : " (nº " + u.prioridade + ")"),
       };
+    },
+    pedir_tarefa: function (e) {
+      if (e.universidade_id) uni(e.universidade_id);
+      if (e.prazo) dataValida(e.prazo);
+      const id = AG.tarefasPedidas.adicionar({ texto: e.texto, uniId: e.universidade_id, prazo: e.prazo });
+      return { texto: "Tarefa " + id + " criada.", acao: "Tarefa pedida: " + cortar(e.texto, 80) };
+    },
+    marcar_tarefa_pedida: function (e) {
+      const t = AG.tarefasPedidas.ler(e.tarefa_id);
+      if (!t) throw new Error("Não existe tarefa pedida com id " + e.tarefa_id + ".");
+      AG.tarefasPedidas.marcar(t.id, e.feita);
+      return { texto: "Tarefa " + t.id + (e.feita ? " feita." : " reaberta."), acao: (e.feita ? "Tarefa feita: " : "Tarefa reaberta: ") + cortar(t.texto, 80) };
     },
     remover_universidade_adicionada: function (e) {
       const u = uni(e.universidade_id);
