@@ -34,7 +34,7 @@
     });
 
     const corpo = el("tbody");
-    const tabela = el("div", { class: "tabela-rolagem", tabindex: "0", role: "region", "aria-label": "Minhas inscrições" },
+    const tabela = el("div", { class: "tabela-rolagem rolagem-inscricoes", tabindex: "0", role: "region", "aria-label": "Minhas inscrições" },
       el("table", { class: "tabela tabela-inscricoes" },
         el("thead", null, el("tr", null,
           ["#", "Faculdade", "Status", "O que falta", "Próximo prazo", "Resultado sai", "Enviado"].map(function (c) { return el("th", { scope: "col" }, c); }))),
@@ -48,16 +48,17 @@
         .forEach(function (u) {
           const prox = AG.proximoPrazo(u);
           const prog = AG.progressoChecklist(u);
+          // data-rotulo: no celular a tabela vira cartões e o rótulo aparece antes do valor
           corpo.appendChild(el("tr", null,
-            el("td", { class: "num" }, String(u.prioridade)),
-            el("th", { scope: "row" },
+            el("td", { class: "num td-pos" }, String(u.prioridade)),
+            el("th", { scope: "row", class: "td-nome" },
               el("a", { href: "#/universidade/" + u.id }, u.nome),
               u.grupo === "reserva" ? el("span", { class: "tag-reserva" }, "reserva") : null),
-            el("td", null, AG.seletorStatus(u)),
-            el("td", { class: "td-texto" }, u.anotacao || el("span", { class: "fraco" }, "—")),
-            el("td", null, prox ? [el("span", { class: "td-data" }, AG.data.curta(prox.data)), " ", AG.chipPrazo(prox.data)] : el("span", { class: "fraco" }, u.prazoTexto || "—")),
-            el("td", { class: "td-texto" }, u.resultadoTexto || "—"),
-            el("td", null, AG.barraProgresso(prog.feitos, prog.total, "O que enviar"))
+            el("td", { "data-rotulo": "Status", class: "td-status" }, AG.seletorStatus(u)),
+            el("td", { class: "td-texto", "data-rotulo": "O que falta" }, u.anotacao || el("span", { class: "fraco" }, "—")),
+            el("td", { "data-rotulo": "Próximo prazo" }, prox ? [el("span", { class: "td-data" }, AG.data.curta(prox.data)), " ", AG.chipPrazo(prox.data)] : el("span", { class: "fraco" }, u.prazoTexto || "—")),
+            el("td", { class: "td-texto", "data-rotulo": "Resultado sai" }, u.resultadoTexto || "—"),
+            el("td", { "data-rotulo": "Enviado" }, AG.barraProgresso(prog.feitos, prog.total, "O que enviar"))
           ));
         });
     }

@@ -510,7 +510,7 @@ h1, h2, h3 { line-height: 1.15; }
 }
 .nota-estado { font-size: 13px; color: var(--tinta-suave); min-height: 1.2em; }
 
-.fatos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 0; }
+.fatos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; margin: 0; }
 .fato { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 8px; padding: 10px 14px; }
 .fato dt { font-size: 13px; color: var(--tinta-suave); }
 .fato dd { margin: 2px 0 0; }
@@ -599,7 +599,7 @@ h1, h2, h3 { line-height: 1.15; }
 
 /* ---------- Documentos ---------- */
 .resumo-docs { margin-top: 14px; max-width: 360px; }
-.grade-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 28px; }
+.grade-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 8px 28px; }
 .grupo-docs { margin-bottom: 14px; }
 
 /* ---------- Perfil ---------- */
@@ -676,7 +676,7 @@ h1, h2, h3 { line-height: 1.15; }
 .passos li::marker { font-weight: 700; color: var(--azul); }
 
 /* ---------- Transferência ---------- */
-.transf-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.transf-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 14px; }
 .transf-item { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio); padding: 14px 16px; }
 .transf-nome { margin: 0; font-size: 18px; color: var(--passaporte); }
 .transf-chance { margin: 4px 0 8px; font-weight: 700; font-size: 14.5px; }
@@ -690,10 +690,10 @@ h1, h2, h3 { line-height: 1.15; }
 .grupo-3 .bloco-titulo::before { background: var(--vermelho); }
 
 /* ---------- Anotações ---------- */
-.notas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.notas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; }
 .nota-cartao { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .nota-titulo-campo { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-bottom: 1px solid var(--linha-suave); padding: 6px 4px; color: var(--passaporte); }
-.nota-rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nota-cartao .nota-rodape { margin-top: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .notas-uni { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .notas-uni li { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 8px; padding: 10px 14px; }
 .notas-uni p { margin: 4px 0 0; white-space: pre-wrap; }
@@ -704,13 +704,206 @@ h1, h2, h3 { line-height: 1.15; }
 
 /* aviso flutuante */
 .aviso-flutuante {
-  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  position: fixed; right: 20px; bottom: 84px; z-index: 70;
   background: var(--passaporte); color: #fff; padding: 10px 16px; border-radius: 8px;
   box-shadow: 0 6px 24px rgba(19, 36, 64, 0.25);
   opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none;
   max-width: min(420px, calc(100vw - 40px));
 }
 .aviso-flutuante.visivel { opacity: 1; transform: none; }
+
+/* ---------- Meu Common App ---------- */
+.ca-passos { max-width: 820px; }
+.ca-passos kbd {
+  font-family: inherit; font-size: 13px; background: #fff; border: 1px solid var(--linha);
+  border-bottom-width: 2px; border-radius: 5px; padding: 0 5px;
+}
+.ca-colar { margin: 12px 0 10px; }
+.ca-avisos { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; max-width: 900px; }
+.ca-aviso {
+  display: flex; gap: 12px; align-items: baseline;
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-left-width: 4px;
+  border-radius: 8px; padding: 10px 14px;
+}
+.ca-alerta { border-left-color: var(--vermelho); }
+.ca-atencao { border-left-color: var(--seg-andamento); }
+.ca-info { border-left-color: var(--azul); }
+.ca-ok { border-left-color: var(--verde); }
+.ca-aviso-nivel { flex: none; min-width: 74px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.ca-alerta .ca-aviso-nivel { color: #93281e; }
+.ca-atencao .ca-aviso-nivel { color: #694800; }
+.ca-info .ca-aviso-nivel { color: #1d4594; }
+.ca-ok .ca-aviso-nivel { color: #1a643f; }
+.ca-lista { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; gap: 10px; }
+.ca-item {
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio);
+  padding: 12px 16px; display: grid; gap: 10px;
+}
+.ca-item-diferente { border-color: #efb1a9; box-shadow: inset 4px 0 0 var(--vermelho); }
+.ca-item-topo { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.ca-item-nome { font-weight: 700; font-size: 16.5px; color: var(--passaporte); text-decoration: none; margin-right: auto; }
+.ca-item-nome:hover { text-decoration: underline; }
+.ca-item-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px 18px; align-items: end; }
+.ca-campo { display: flex; flex-direction: column; gap: 3px; }
+.ca-previsto { font-weight: 700; }
+.ca-previsto.diferente { color: #93281e; }
+.ca-remover { justify-self: start; }
+.ca-adicionar { margin-top: 6px; }
+
+/* ---------- Dólar agora (conversor) ---------- */
+.cambio {
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio);
+  padding: 18px 20px; display: grid; gap: 12px; max-width: 900px;
+}
+.cambio-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cambio-topo-texto { min-width: 0; }
+.cambio-taxa { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--passaporte); }
+.cambio-taxa-um { font-size: 17px; font-weight: 700; color: var(--tinta-suave); }
+.cambio-taxa-valor { font-family: var(--placa); font-weight: 700; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cambio-info { margin: 6px 0 0; font-size: 14px; color: var(--tinta-suave); }
+.cambio-fonte { display: block; font-size: 13px; }
+.cambio-erro { display: block; color: #93281e; font-weight: 700; }
+.cambio-atualizar { flex: none; }
+.cambio-modos { display: flex; flex-wrap: wrap; gap: 6px; }
+.cambio-modo {
+  font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  background: #fff; color: var(--passaporte); border: 1px solid var(--linha); border-radius: 999px; padding: 7px 14px;
+}
+.cambio-modo:hover { border-color: var(--passaporte); }
+.cambio-modo.ativo { background: var(--passaporte); color: #fff; border-color: var(--passaporte); }
+.cambio-modo:disabled { opacity: 0.45; cursor: not-allowed; }
+.cambio-explica { margin: 0; font-size: 14.5px; color: var(--tinta-suave); }
+.cambio-spread { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14.5px; }
+.cambio-spread[hidden] { display: none; }
+.cambio-spread label { font-weight: 700; }
+.cambio-spread-ajuda { flex: 1 1 260px; font-size: 13.5px; color: var(--tinta-suave); }
+.cambio-campos { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; }
+.cambio-lado { display: flex; flex-direction: column; gap: 4px; }
+.cambio-lado label { font-weight: 700; font-size: 14.5px; }
+.cambio-campo { min-width: 0; width: 100%; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 10px 12px; }
+.cambio-seta { font-size: 22px; color: var(--tinta-suave); padding-bottom: 12px; }
+.cambio-conta { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.cambio-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cambio-atalhos-rotulo { font-size: 14px; color: var(--tinta-suave); margin-right: 2px; }
+
+/* ajustes feitos pelo site (página da faculdade) */
+.lista-ajustes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lista-ajustes li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 8px;
+  padding: 8px 12px; font-size: 14.5px;
+}
+.uni-topo-status .botao-icone { padding-left: 0; }
+
+/* ---------- Chat com o Claude ---------- */
+.chat-abrir {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-weight: 700; font-size: 15.5px;
+  background: var(--passaporte); color: #fff;
+  border: 2px solid var(--ambar); border-radius: 999px;
+  padding: 10px 18px 10px 14px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(19, 36, 64, 0.28);
+}
+.chat-abrir:hover { background: #24406f; }
+.chat-abrir:focus-visible { outline-color: var(--ambar); outline-offset: 3px; }
+.chat-abrir-icone { color: var(--ambar); font-size: 18px; line-height: 1; }
+body.chat-aberto .chat-abrir { display: none; }
+
+.chat {
+  position: fixed; top: 0; right: 0; z-index: 60;
+  width: min(440px, 100vw); height: 100vh; height: 100dvh;
+  background: var(--papel); border-left: 1px solid var(--linha);
+  box-shadow: -12px 0 40px rgba(19, 36, 64, 0.18);
+  display: flex; flex-direction: column;
+}
+.chat[hidden] { display: none; }
+.chat-topo {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--passaporte); color: #fff;
+  padding: 10px 12px 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+}
+.chat-topo :focus-visible { outline-color: var(--ambar); }
+.chat-titulo { font-family: var(--placa); font-weight: 700; font-size: 26px; line-height: 1; margin: 0; color: #fff; }
+.chat-modelo { margin: 2px 0 0; font-size: 12.5px; color: #a7b7d1; }
+.chat-topo-nome { min-width: 0; }
+.chat-modelo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-topo-botoes { display: flex; gap: 6px; flex: none; justify-content: flex-end; }
+.chat-botao-topo {
+  font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 6px 10px;
+}
+.chat-botao-topo:hover { background: rgba(255, 255, 255, 0.16); }
+.chat-fechar { background: var(--ambar); color: var(--passaporte); border-color: var(--ambar); }
+.chat-fechar:hover { background: #ffd060; }
+
+.chat-config {
+  display: grid; gap: 8px; padding: 14px 16px; overflow-y: auto; flex: none; max-height: 70%;
+  background: var(--cartao); border-bottom: 1px solid var(--linha);
+}
+.chat-config[hidden] { display: none; }
+.chat-config-linha { display: flex; gap: 8px; align-items: center; }
+.chat-config-linha .campo-texto { flex: 1; min-width: 0; }
+.chat-config-ajuda { margin: 0; font-size: 13.5px; color: var(--tinta-suave); }
+.chat-config .filtros { margin: 4px 0 0; }
+
+.chat-mensagens {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.chat-msg { max-width: 92%; border-radius: 14px; padding: 9px 13px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-msg p { margin: 0; }
+.chat-msg-voce { align-self: flex-end; background: var(--passaporte); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.chat-msg-claude { align-self: flex-start; background: var(--cartao); border: 1px solid var(--linha-suave); border-bottom-left-radius: 4px; }
+.chat-md > * + * { margin-top: 8px; }
+.chat-md ul, .chat-md ol { margin: 0; padding-left: 1.25em; }
+.chat-md li + li { margin-top: 3px; }
+.chat-md code { font-size: 13.5px; background: #eef2f7; border-radius: 4px; padding: 0 4px; }
+.chat-md-titulo { font-weight: 700; color: var(--passaporte); }
+.chat-pensando { color: var(--tinta-suave); font-style: italic; }
+.chat-ocupado .chat-pensando { animation: piscar 1.4s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: 0.45; } }
+
+.chat-acao { align-self: flex-start; max-width: 92%; margin: 0; font-size: 13.5px; padding: 3px 10px; border-radius: 6px; }
+.chat-acao-feito { background: #d8efe2; color: #1a643f; }
+.chat-acao-feito::before { content: "✓ "; font-weight: 700; }
+.chat-acao-busca { background: #e9f0fb; color: #1d4594; }
+.chat-acao-erro { background: #fbe0dc; color: #93281e; }
+.chat-acao-nota { background: #e7ebf1; color: #3c4859; }
+.chat-desfazer { align-self: flex-start; padding-left: 0; }
+
+.chat-vazio { color: var(--tinta); font-size: 15px; }
+.chat-vazio p { margin: 0 0 8px; }
+.chat-vazio-titulo { font-family: var(--placa); font-weight: 700; font-size: 26px; color: var(--passaporte); }
+.chat-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chat-sugestao {
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  background: var(--cartao); color: var(--passaporte);
+  border: 1px solid var(--linha); border-radius: 999px; padding: 6px 12px;
+}
+.chat-sugestao:hover { border-color: var(--passaporte); }
+
+.chat-form {
+  display: flex; gap: 8px; align-items: flex-end; flex: none;
+  padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--cartao); border-top: 1px solid var(--linha-suave);
+}
+.chat-campo {
+  flex: 1; min-width: 0; resize: none; max-height: 180px;
+  font: inherit; font-size: 16px; color: var(--tinta);
+  border: 1px solid var(--linha); border-radius: 10px; padding: 9px 12px; background: #fff;
+}
+.chat-enviar { flex: none; }
+.chat-parar { background: #fff; color: #93281e; border-color: #efb1a9; }
+.chat-parar:hover { background: #fdf2f1; color: #93281e; }
+
+/* Tela larga: o chat empurra o conteúdo em vez de cobrir */
+@media (min-width: 1320px) {
+  body.chat-aberto .layout { margin-right: 440px; }
+  .chat { box-shadow: none; }
+}
 
 /* ---------- Telas menores ---------- */
 @media (max-width: 1180px) {
@@ -745,7 +938,9 @@ h1, h2, h3 { line-height: 1.15; }
   .menu, .lateral-rodape { display: none; }
   body.menu-aberto .menu, body.menu-aberto .lateral-rodape { display: block; }
   body.menu-aberto .lateral { max-height: 100vh; overflow-y: auto; }
-  .conteudo { padding: 22px 16px 56px; }
+  .conteudo { padding: 22px 16px 104px; }
+  body.menu-aberto .lateral { height: 100vh; height: 100dvh; }
+  body.menu-aberto, body.chat-aberto { overflow: hidden; }
   .pagina-titulo { font-size: 38px; }
   .uni-cab { display: none; }
   .uni-linha {
@@ -771,13 +966,82 @@ h1, h2, h3 { line-height: 1.15; }
   .prazo-uni > span:last-child { grid-column: 3; }
 }
 
+/* Minhas inscrições: no celular cada faculdade vira um cartão */
+@media (max-width: 760px) {
+  .tabela-rolagem.rolagem-inscricoes { max-height: none; overflow: visible; background: none; border: 0; }
+  .tabela-inscricoes, .tabela-inscricoes tbody { display: block; }
+  .tabela-inscricoes thead { display: none; }
+  .tabela-inscricoes tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px;
+    background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio);
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .tabela-inscricoes tbody tr:hover { background: var(--cartao); }
+  .tabela-inscricoes th, .tabela-inscricoes td { display: block; padding: 0; border: 0; max-width: none; min-width: 0 !important; }
+  .tabela-inscricoes .td-pos { display: none; }
+  .tabela-inscricoes .td-nome, .tabela-inscricoes .td-status, .tabela-inscricoes .td-texto { grid-column: 1 / -1; }
+  .tabela-inscricoes .td-nome { font-size: 17px; }
+  .tabela-inscricoes td[data-rotulo]::before {
+    content: attr(data-rotulo); display: block; margin-bottom: 2px;
+    font-size: 12.5px; font-weight: 400; color: var(--tinta-suave);
+  }
+}
+
+/* Celular */
+@media (max-width: 560px) {
+  .conteudo { padding: 18px 14px 104px; }
+  .pagina-titulo { font-size: 32px; }
+  .pagina-sub { font-size: 16px; }
+  .bloco { margin: 24px 0; }
+  .bloco-titulo { font-size: 24px; }
+  .painel-embarque { padding: 16px 10px 8px; border-radius: 12px; }
+  .painel-titulo { font-size: 30px; }
+  .flap { font-size: 18px; padding: 6px 7px 5px; }
+  .quadro { padding: 16px; }
+  .quadro-titulo { font-size: 23px; }
+  .faixa-estrategia { padding: 14px 16px; }
+  .filtros > .campo-select, .filtros > .campo-texto { flex: 1 1 100%; }
+  .filtros > .botao { flex: 1 1 auto; text-align: center; }
+  .tarefa-form { flex-direction: column; }
+  .ficha-identidade { padding: 16px; }
+  .ficha-nome { font-size: 30px; }
+  .ficha-dados div { grid-template-columns: 1fr; gap: 0; }
+  .uni-topo { gap: 14px; }
+  .uni-topo-status { width: 100%; }
+  .trilha-vizinhas { gap: 12px; flex-wrap: wrap; }
+  .tabela-rolagem { max-height: 70vh; }
+  .regua { margin: 8px 10px 4px; }
+  .ca-aviso { flex-direction: column; gap: 2px; }
+  .lista-ajustes li { flex-direction: column; gap: 2px; }
+  .cambio { padding: 14px; }
+  .cambio-taxa-valor { font-size: 38px; }
+  .cambio-campos { grid-template-columns: 1fr; }
+  .cambio-seta { display: none; }
+  .aviso-flutuante { left: 12px; right: 12px; bottom: 80px; max-width: none; }
+  .chat-abrir { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 9px 16px 9px 12px; }
+  .chat-topo { padding-left: 14px; }
+  .chat-botao-topo { padding: 5px 7px; font-size: 12.5px; }
+  .chat-titulo { font-size: 23px; }
+  .chat-msg { max-width: 96%; }
+}
+
+/* Telas de toque: alvos maiores para o dedo */
+@media (pointer: coarse) {
+  .botao, .campo-select, .campo-texto, .select-status, .chat-botao-topo, .cambio-modo { min-height: 44px; }
+  .botao-icone { padding: 10px 8px; }
+  .menu-link { padding: 11px 12px; }
+  .chat-sugestao { padding: 9px 14px; }
+  .caixa { padding: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .painel-linha .flap { animation: none; }
   .aviso-flutuante { transition: none; }
+  .chat-ocupado .chat-pensando { animation: none; }
 }
 
 @media print {
-  .lateral, .via-aerea, .filtros, .botao, .aviso-flutuante { display: none !important; }
+  .lateral, .via-aerea, .filtros, .botao, .aviso-flutuante, .chat, .chat-abrir { display: none !important; }
   .layout { display: block; }
   body { background: #fff; }
 }
