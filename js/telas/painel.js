@@ -33,7 +33,7 @@
     const classe = AG.classeStatus(AG.statusDe(ev.uni));
     if (classe === "st-desisti") return false;
     if (ev.uni.grupo === "common") return true;
-    return classe === "st-andamento" || classe === "st-enviada" || classe === "st-completa";
+    return classe === "st-andamento" || classe === "st-pronta" || classe === "st-enviada" || classe === "st-completa";
   }
 
   function linhaDoPainel(grupo, indice) {
@@ -101,13 +101,14 @@
   // Barra segmentada: como estão as 20 do Common App
   function resumoDas20() {
     const das20 = AG.modelo.universidades.filter(function (u) { return u.grupo === "common"; });
-    const contagem = { completa: 0, enviada: 0, andamento: 0, resto: 0 };
+    const contagem = { completa: 0, enviada: 0, pronta: 0, andamento: 0, resto: 0 };
     const restoDetalhe = {};
     das20.forEach(function (u) {
       const s = AG.statusDe(u);
       const c = AG.classeStatus(s);
       if (c === "st-completa") contagem.completa++;
       else if (c === "st-enviada") contagem.enviada++;
+      else if (c === "st-pronta") contagem.pronta++;
       else if (c === "st-andamento") contagem.andamento++;
       else {
         contagem.resto++;
@@ -118,6 +119,7 @@
     const partes = [
       { chave: "completa", nome: "Completa", n: contagem.completa },
       { chave: "enviada", nome: "Enviada, falta algo", n: contagem.enviada },
+      { chave: "pronta", nome: "Pronta no Common App, falta enviar", n: contagem.pronta },
       { chave: "andamento", nome: "Em andamento", n: contagem.andamento },
     ];
     const barra = el("div", {
