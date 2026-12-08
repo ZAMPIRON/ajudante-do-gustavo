@@ -36,7 +36,7 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 | Perfil | Seus números, atividades, cartas e onde atualizar a nota do Duolingo |
 | Dinheiro e dólar | Cotação do dólar ao vivo com conversor US$ ⇄ R$, aba 7 da planilha + orçamento |
 | Plano C | Community colleges (aba 8) com o custo comparado ao seu orçamento (você pode mudar os valores) |
-| Transferência | Aba 9 + plano para os 2 anos |
+| Transferência | Aba 9 + plano para os 2 anos + lista completa de quem dá bolsa (até 100%) para estrangeiro transferido, com caixinha "Vou aplicar" |
 | Anotações e backup | Notas livres, notas de cada faculdade, backup |
 | Planilhas originais | Cada aba da planilha do jeito que está, com filtro |
 | Fontes | De onde veio cada informação |
@@ -62,6 +62,7 @@ js/claude.js          o chat com o Claude (botão "Falar com o Claude")
 dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mão)
 dados/curadoria.js    escrito à mão: prazos com data, inglês, documentos, links (edite à vontade)
 dados/perfil.js       seu perfil e a lista de documentos (edite à vontade)
+dados/transferencia-bolsa.js  escrito à mão: 46 faculdades e se dão bolsa para estrangeiro transferido, com fontes oficiais (edite à vontade)
 tipografia/           as fontes (Barlow Condensed e Public Sans), funcionam sem internet
 ferramentas/          script que atualiza dados/planilha.js a partir da planilha
 ```

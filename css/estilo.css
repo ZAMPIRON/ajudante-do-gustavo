@@ -689,6 +689,18 @@ h1, h2, h3 { line-height: 1.15; }
 .grupo-2 .bloco-titulo::before { background: var(--azul); }
 .grupo-3 .bloco-titulo::before { background: var(--vermelho); }
 
+/* Bolsa para estrangeiro transferido (dados/transferencia-bolsa.js) */
+.tb-nivel-1 .bloco-titulo::before { background: var(--verde); }
+.tb-nivel-2 .bloco-titulo::before { background: var(--azul); }
+.tb-nivel-3 .bloco-titulo::before { background: #c98a00; }
+.tb-nivel-4 .bloco-titulo::before { background: var(--vermelho); }
+.tb-item { display: flex; flex-direction: column; }
+.tb-onde { margin: 2px 0 6px; color: #56627a; font-size: 14px; }
+.tb-selos { margin: 0 0 6px; }
+.tb-marcar { margin-top: auto; padding-top: 10px; }
+.tb-resumo { font-weight: 700; }
+.tb-nao { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
 /* ---------- Anotações ---------- */
 .notas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; }
 .nota-cartao { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio); padding: 12px; display: flex; flex-direction: column; gap: 8px; }

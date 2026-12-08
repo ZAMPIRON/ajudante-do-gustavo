@@ -155,6 +155,15 @@
     });
     if (ajustes.length) partes.push("Ajustes salvos no site (já valem nas telas):\n" + ajustes.join("\n"));
 
+    const TB = window.TRANSFERENCIA_BOLSA;
+    if (TB && TB.faculdades) {
+      partes.push("Bolsa para ESTRANGEIRO TRANSFERIDO depois do community college (tela Transferência; pesquisado nos sites oficiais em " + TB.atualizado + "; nível 1 = need-blind e 100%, 2 = 100% mas need-aware, 3 = raríssimo, 4 = não dá):\n" +
+        TB.faculdades.map(function (f) {
+          return "  " + f.nivel + " " + f.nome + (f.confianca === "confirmar" ? " (confirmar)" : "") +
+            (AG.salvo.ler("transfBolsa", f.nome, false) ? " [ELE VAI APLICAR]" : "") + ": " + cortar(f.politica, 160) + (f.prazo ? " Prazo: " + cortar(f.prazo, 80) : "");
+        }).join("\n"));
+    }
+
     const extras = us.filter(function (u) { return u.extra; });
     if (extras.length) partes.push("Faculdades adicionadas pelo site: " + extras.map(function (u) { return u.id + " (" + u.nome + ")"; }).join(", "));
 

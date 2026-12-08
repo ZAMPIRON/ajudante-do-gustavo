@@ -179,6 +179,8 @@
       }
       case "orcamentoCC":
         return { texto: "mudou o orçamento do plano C (" + chave + (depois ? ": " + depois : " voltou ao padrão") + ")", rota: "community" };
+      case "transfBolsa":
+        return { texto: (depois ? "marcou " : "desmarcou ") + chave + " como “vou aplicar” na transferência", rota: "transferencia" };
       default:
         return { texto: "mudou " + grupo + " / " + chave, rota: null };
     }
