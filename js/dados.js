@@ -88,9 +88,10 @@
     return ABAS_UNI.filter(function (a) { return a.nome === nome; })[0];
   }
 
-  AG.STATUS = ["Não comecei", "Em andamento", "Enviada – falta algo", "Completa ✔", "Decidindo", "Desisti"];
+  AG.STATUS = ["Não comecei", "Em andamento", "Pronta no Common App – falta enviar", "Enviada – falta algo", "Completa ✔", "Decidindo", "Desisti"];
   AG.classeStatus = function (status) {
     const s = AG.semAcento(status);
+    if (s.indexOf("pronta") === 0) return "st-pronta";
     if (s.indexOf("completa") === 0) return "st-completa";
     if (s.indexOf("enviada") === 0) return "st-enviada";
     if (s.indexOf("em andamento") === 0) return "st-andamento";

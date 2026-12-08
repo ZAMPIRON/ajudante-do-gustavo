@@ -305,6 +305,7 @@ h1, h2, h3 { line-height: 1.15; }
 .segmento { display: block; height: 100%; }
 .seg-completa { background: var(--seg-completa); }
 .seg-enviada { background: var(--seg-enviada); }
+.seg-pronta { background: #0f8b8d; }
 .seg-andamento { background: var(--seg-andamento); }
 .seg-resto { background: #dde3ec; box-shadow: inset 0 0 0 1px #b9c4d3; }
 .legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 15px; }
@@ -330,6 +331,7 @@ h1, h2, h3 { line-height: 1.15; }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.75; }
 .st-nao { background: #e7ebf1; color: #3c4859; }
 .st-andamento { background: #ffefc0; color: #694800; }
+.st-pronta { background: #d3f0f0; color: #0b5a5c; }
 .st-enviada { background: #dce6fa; color: #1d4594; }
 .st-completa { background: #d8efe2; color: #1a643f; }
 .st-decidindo { background: #ebe5fa; color: #553996; }

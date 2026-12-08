@@ -271,9 +271,12 @@ window.CURADORIA = {
       },
       enviar: [
         "CSS Profile (código 2920)",
-        "Certification of Finances (obrigatória para todo internacional)",
+        "Certification of Finances (obrigatória para todo internacional): a Union mandou o formulário por e-mail; enviar junto com a aplicação",
+        "No formulário: seus dados e os dos pais (profissão, cargo e salário anual) e quanto a família consegue pagar em cada um dos 4 anos, tudo em dólar",
+        "Assinaturas: a sua e a de um dos pais ou responsável",
+        "Extrato bancário não é obrigatório (a Union só pede se entrar em contato). Dúvidas: admissions@union.edu",
       ],
-      aviso: "A Union tem bolsas de mérito para internacionais, além da bolsa por necessidade.",
+      aviso: "A Union tem bolsas de mérito para internacionais, além da bolsa por necessidade. No Certification of Finances, o valor anual deve ser o que a família realmente consegue pagar, igual ao informado no CSS Profile. Seguro-saúde, livros e viagens ficam fora desse valor.",
       links: [
         { texto: "Internacionais", url: "https://union.edu/admissions/apply/international" },
       ],
