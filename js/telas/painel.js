@@ -92,9 +92,9 @@
       cab,
       lista,
       el("p", { class: "painel-rodape" },
-        "Marque um prazo como feito na aba ",
+        "Para mudar uma data ou marcar como feito, vá na aba ",
         el("a", { href: "#/prazos" }, "Prazos"),
-        " para ele sair daqui.")
+        ".")
     );
   }
 

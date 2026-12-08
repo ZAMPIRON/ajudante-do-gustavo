@@ -39,7 +39,8 @@
           el("span", null, AG.data.semana(ev.data))),
         el("span", { class: "prazo-uni-texto" },
           el("span", { class: "tag-tipo t-" + ev.tipo }, AG.TIPOS_PRAZO[ev.tipo] || ev.tipo),
-          " " + ev.texto + (ev.aprox ? " (aprox.)" : "") + (ev.extra ? " (adicionado)" : ev.ajustado ? " (ajustado)" : "")),
+          " " + ev.texto + (ev.aprox ? " (aprox.)" : "") + (ev.extra ? " (adicionado)" : ev.ajustado ? " (ajustado)" : ""),
+          " ", AG.mudarDataPrazo(ev)),
         chip
       );
       return linha;

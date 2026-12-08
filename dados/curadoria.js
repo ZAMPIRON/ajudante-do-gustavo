@@ -718,7 +718,7 @@ window.CURADORIA = {
   // Prazos que não são de uma faculdade só
   eventosGerais: [
     {
-      data: "2026-12-26",
+      data: "2026-12-11",
       tipo: "tarefa",
       texto: "Refazer o Duolingo (meta 120–130) a tempo dos prazos de janeiro",
       detalhe: "Seu 105 está abaixo do que Soka, Case Western, Kenyon, Union, Trinity, W&L e Richmond esperam. O resultado sai em uns 2 dias.",

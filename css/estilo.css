@@ -1131,3 +1131,7 @@ body.chat-aberto .chat-abrir { display: none; }
   .layout { display: block; }
   body { background: #fff; }
 }
+
+/* Mudar a data de um prazo ou tarefa */
+.mudar-data-form { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.mudar-data-form[hidden], .mudar-data > [hidden] { display: none; }

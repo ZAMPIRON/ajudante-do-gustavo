@@ -49,6 +49,10 @@
       });
       return id;
     },
+    mudarPrazo: function (id, prazo) {
+      const t = AG.salvo.ler(GRUPO, id, null);
+      if (t) AG.salvo.escrever(GRUPO, id, Object.assign({}, t, { prazo: prazo }));
+    },
     marcar: function (id, feita) {
       const t = AG.salvo.ler(GRUPO, id, null);
       if (!t) return;
@@ -91,6 +95,7 @@
             partes,
             u && !opcoes.semUni ? [" · ", el("a", { href: "#/universidade/" + u.id }, u.curto)] : null,
             t.prazo && !t.feita ? [" · até " + AG.data.curta(t.prazo) + " ", AG.chipPrazo(t.prazo)] : null,
+            !t.feita ? [" · ", AG.mudarData(t.prazo, t.texto, function (nova) { AG.tarefasPedidas.mudarPrazo(t.id, nova); })] : null,
             t.feita && t.feitaEm ? " · feita em " + dataCurta(t.feitaEm) + (t.feitaPor ? " por " + t.feitaPor : "") : null)),
         AG.tarefasPedidas.podeApagar(t) ? el("button", { type: "button", class: "botao-icone", "aria-label": "Apagar tarefa: " + t.texto,
           onclick: function () {
