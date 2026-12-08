@@ -28,7 +28,8 @@
           el("span", { class: "tag-tipo t-" + ev.tipo }, AG.TIPOS_PRAZO[ev.tipo] || ev.tipo),
           ev.uni && ev.uni.grupo === "reserva" ? el("span", { class: "tag-reserva" }, "reserva") : null),
         el("p", { class: "evento-texto" }, ev.texto + (ev.aprox ? " (data aproximada)" : "")),
-        ev.detalhe ? el("p", { class: "evento-detalhe" }, ev.detalhe) : null
+        ev.detalhe ? el("p", { class: "evento-detalhe" }, ev.detalhe) : null,
+        AG.mudarDataPrazo(ev)
       ),
       chip
     );
