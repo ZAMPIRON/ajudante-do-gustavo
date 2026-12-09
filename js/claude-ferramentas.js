@@ -760,6 +760,10 @@
     remover_universidade_adicionada: function (e) {
       const u = uni(e.universidade_id);
       if (!u.extra) throw new Error(u.nome + " vem da planilha e não pode ser removida. Mude o status para Desisti.");
+      const salva = AG.salvo.ler("extras", "universidades", []).some(function (x) { return x.id === u.id; });
+      if (!salva && (window.ADICIONADAS || []).some(function (x) { return x.id === u.id; })) {
+        throw new Error(u.nome + " está no arquivo dados/adicionadas.js e só sai de lá (no VS Code). Para tirar da lista agora, mude o status para Desisti.");
+      }
       AG.salvo.escrever("extras", "universidades", AG.salvo.ler("extras", "universidades", []).filter(function (x) { return x.id !== u.id; }));
       return { texto: u.nome + " removida.", acao: "Faculdade removida: " + u.nome };
     },

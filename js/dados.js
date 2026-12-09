@@ -193,9 +193,14 @@
   }
 
   // ---------- Universidades ----------
-  // As faculdades da curadoria + as que você adicionou pelo site.
+  // As faculdades da curadoria + as adicionadas (dados/adicionadas.js e
+  // as que você adicionou pelo site; a do site vale mais se for a mesma).
   function montarUniversidades() {
-  const extras = AG.salvo.ler("extras", "universidades", []);
+  const salvas = AG.salvo.ler("extras", "universidades", []) || [];
+  const doArquivo = (window.ADICIONADAS || []).filter(function (x) {
+    return !salvas.some(function (s) { return s.id === x.id; });
+  }).map(function (x) { return Object.assign({ doArquivo: true }, x); });
+  const extras = doArquivo.concat(salvas);
   const base = C.universidades.concat(extras.map(function (x) { return Object.assign({ extra: true }, x); }));
   const universidades = base.map(function (c, posicaoCuradoria) {
     const chave = AG.chaveNome(c.nome);
@@ -286,6 +291,7 @@
       // Faculdade adicionada pelo site: os campos vêm de c.linhas e c.campos
       u.extra = true;
       u.nivelada = !!c.linhas;
+      u.doArquivo = !!c.doArquivo; // vem de dados/adicionadas.js
       u.adicionadaEm = c.adicionadaEm || "";
       u.niveladaEm = c.niveladaEm || "";
       u.fontes = c.fontes || [];

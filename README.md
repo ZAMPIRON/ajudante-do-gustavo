@@ -64,6 +64,7 @@ dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mã
 dados/curadoria.js    escrito à mão: prazos com data, inglês, documentos, links (edite à vontade)
 dados/perfil.js       seu perfil e a lista de documentos (edite à vontade)
 dados/transferencia-bolsa.js  escrito à mão: 46 faculdades e se dão bolsa para estrangeiro transferido, com fontes oficiais (edite à vontade)
+dados/adicionadas.js  escrito à mão: faculdades novas niveladas com as outras (uma linha em cada aba, notas, prazos, fontes)
 dados/mapa.js         escrito à mão: coordenadas de cada faculdade, community college e aeroporto para o mapa (faculdade nova: ponha a dela aqui)
 tipografia/           as fontes (Barlow Condensed e Public Sans), funcionam sem internet
 ferramentas/          script que atualiza dados/planilha.js a partir da planilha
