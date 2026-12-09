@@ -180,9 +180,9 @@
     return el("div", { class: "quadro quadro-alerta", role: "note" },
       el("h2", { class: "quadro-titulo" }, "CSS Profile fora do ar"),
       el("p", { class: "quadro-texto" },
-        "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Até a última notícia que achei (início de dezembro) não havia data de volta, e o College Board pediu às faculdades flexibilidade nos prazos."),
+        "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Segundo a Reed (e-mail de 8/dez), o College Board espera que ele volte até o fim de dezembro."),
       el("p", { class: "quadro-texto" },
-        "Envie as aplicações no prazo mesmo assim e mande e-mail ao financial aid de cada faculdade que exige CSS, perguntando se podem receber depois ou aceitar o ISFAA."),
+        "O que as faculdades responderam: Reed e Brandeis aceitam o ISFAA no lugar do CSS. A Union não aceita CSS de internacional (só a Certification of Finances dela). A Williams não quer nada de bolsa agora. A Trinity só aceita o CSS e a Rochester pediu o CSS (não falou de ISFAA); nas duas o atraso não é penalizado: mande assim que voltar. Ainda sem resposta: Grinnell (ED II), Case Western e Richmond."),
       el("p", { class: "quadro-links" },
         el("a", { href: "https://cssprofile.collegeboard.org", target: "_blank", rel: "noopener" }, "Ver se o CSS voltou"),
         el("a", { href: "https://money.com/college-board-hack-css-profile/", target: "_blank", rel: "noopener" }, "Notícia sobre o ataque (Money)"))

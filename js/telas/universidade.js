@@ -164,7 +164,7 @@
       )
     ));
 
-    if (u.correcao) alvo.appendChild(el("p", { class: "aviso-correcao", role: "note" }, el("strong", null, "Atualizado em 7/dez: "), u.correcao));
+    if (u.correcao) alvo.appendChild(el("p", { class: "aviso-correcao", role: "note" }, el("strong", null, "Atualizado: "), u.correcao));
     if (u.aviso) alvo.appendChild(el("p", { class: "aviso-uni", role: "note" }, u.aviso));
 
     // Duas colunas: o que enviar | prazos + inglês

@@ -295,6 +295,14 @@
         if (k in AG.CAMPOS_AJUSTAVEIS) u[k] = k === "prioridade" ? Number(c.campos[k]) || u.prioridade : c.campos[k];
       });
     }
+    // Correções escritas na curadoria por cima da planilha (ex.: o que a
+    // faculdade respondeu por e-mail). Ajustes feitos pelo site ainda valem mais.
+    const corrige = c.planilha || {};
+    Object.keys(corrige).forEach(function (k) {
+      if (k in AG.CAMPOS_AJUSTAVEIS) u[k] = corrige[k];
+    });
+    // Se a curadoria corrigiu o formulário de bolsa, o "o que enviar" dela é a regra
+    u.bolsaDaCuradoria = "bolsaForm" in corrige;
     aplicarAjustes(u);
     if (u.grupo !== "common") u.grupo = "reserva";
     return u;
@@ -376,7 +384,7 @@
     else if (ing && ing.regra === "incentivado") add("ingles", "Inglês: decidir se manda o Duolingo (incentivado, não obrigatório)", ing.texto);
     else add("ingles", "Duolingo oficial enviado para esta faculdade", ing ? ing.texto : "Confirme no site se exigem prova de inglês e qual nota.");
 
-    if (u.bolsaForm && !/CSS|ISFAA|ISAFA|BISAFA|Aid Form|ajuda|bolsa/i.test(extras)) {
+    if (u.bolsaForm && !u.bolsaDaCuradoria && !/CSS|ISFAA|ISAFA|BISAFA|Aid Form|ajuda|bolsa|Finances|financial aid/i.test(extras)) {
       add("bolsa", "Bolsa: " + u.bolsaForm, u.bolsaPrazoTexto ? "Prazo: " + u.bolsaPrazoTexto : "");
     }
     u.enviarExtra.forEach(function (texto, i) { add("extra" + i, texto); });
