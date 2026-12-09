@@ -80,12 +80,12 @@
     }));
     return AG.secao("Mudanças feitas pelo site",
       el("div", null,
-        u.extra ? el("p", { class: "bloco-desc" }, "Esta faculdade foi adicionada pelo site" + (u.adicionadaEm ? " em " + AG.data.longa(u.adicionadaEm) : "") + " e não está na planilha" +
+        u.extra ? el("p", { class: "bloco-desc" }, "Esta faculdade foi adicionada " + (u.doArquivo ? "no arquivo dados/adicionadas.js" : "pelo site") + (u.adicionadaEm ? " em " + AG.data.longa(u.adicionadaEm) : "") + " e não está na planilha" +
           (u.nivelada ? ". O Claude pesquisou e preencheu as mesmas colunas das outras" + (u.niveladaEm ? " em " + AG.data.longa(u.niveladaEm) : "") + ". " : ". Ainda falta pesquisar o resto das informações. "),
           AG.chat ? el("button", { type: "button", class: "botao-icone", onclick: function () {
             AG.chat.abrir(AG.claudeContexto.pedidoNivelar(u.nome, u.id), true, AG.OPCOES_NIVELAR);
           } }, u.nivelada ? "Pesquisar de novo" : "Nivelar com as outras") : null, " ",
-          el("button", { type: "button", class: "botao-icone", onclick: function () {
+          u.doArquivo ? "Para tirar do site, apague a parte dela em dados/adicionadas.js (ou mude o status para Desisti)." : el("button", { type: "button", class: "botao-icone", onclick: function () {
             if (!confirm("Tirar a " + u.nome + " do site?")) return;
             AG.salvo.escrever("extras", "universidades", AG.salvo.ler("extras", "universidades", []).filter(function (x) { return x.id !== u.id; }));
             AG.irPara("#/universidades");

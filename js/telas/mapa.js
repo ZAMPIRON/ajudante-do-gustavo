@@ -1,6 +1,8 @@
 // =====================================================================
 // Tela: Mapa — globo 3D com cada faculdade, os aeroportos e as rotas
 // #/mapa ou #/mapa/<id da faculdade> (já abre nela)
+// #/mapa/cc-<id> abre numa community college (Plano C, aba 8)
+// #/mapa/aeroporto-<IATA> abre num aeroporto
 // ---------------------------------------------------------------------
 // Usa o MapLibre GL (globo 3D, código aberto), baixado da internet na
 // primeira vez que a tela abre. Imagens de satélite: Esri World Imagery.
@@ -24,7 +26,7 @@
   // Tudo o que precisa sobreviver entre um desenho e outro
   const E = {
     raiz: null, partes: {}, map: null, ml: null, pronto: false, erro: "",
-    pins: {}, aeros: {}, sel: null, filtro: "todas", busca: "", girando: false, raf: 0,
+    pins: {}, ccPins: {}, aeros: {}, sel: null, filtro: "todas", busca: "", girando: false, raf: 0,
     prefs: null,
   };
 
@@ -109,19 +111,74 @@
   function posUni(u) { return D.universidades[u.id] || null; }
   function aeroDe(u) { return u.aeroporto && D.aeroportos[u.aeroporto] ? D.aeroportos[u.aeroporto] : null; }
   function casa() { return D.aeroportos[D.casa.iata]; }
-  function aeroportosUsados() {
+
+  // Community colleges (Plano C): a posição vem de dados/mapa.js; a ordem,
+  // a nota, o custo e a viagem vêm da aba 8 da planilha (pelo nome)
+  const CCD = D.community || {};
+  function colunaDe(tab, re) {
+    return tab ? tab.cabecalho.findIndex(function (c) { return re.test(String(c)); }) : -1;
+  }
+  function campoDe(tab, linha, re) {
+    const i = colunaDe(tab, re);
+    return linha && i >= 0 && linha[i] !== null && linha[i] !== undefined ? linha[i] : "";
+  }
+  function ccInfo(id) {
+    const c = CCD[id];
+    if (!c) return null;
+    const CC = AG.community || {};
+    const chave = AG.chaveNome(c.planilha);
+    const r = CC.ranking;
+    const linha = r ? r.linhas.filter(function (l) { return AG.chaveNome(l[1]) === chave; })[0] : null;
+    const vg = CC.viagem && CC.indices && CC.indices.viagem ? CC.indices.viagem[chave] : null;
+    return Object.assign({}, c, {
+      id: id,
+      posicao: linha && Number(linha[0]) ? Number(linha[0]) : null,
+      nota: campoDe(r, linha, /^Nota final/i),
+      total: Number(campoDe(r, linha, /^Total estimado/i)) || null,
+      onde: campoDe(r, linha, /^Onde/i),
+      horas: campoDe(CC.viagem, vg, /^Horas de viagem/i),
+      escalas: campoDe(CC.viagem, vg, /^Escalas/i),
+      passagem: campoDe(CC.viagem, vg, /^Passagem/i),
+      doAeroporto: campoDe(CC.viagem, vg, /^Do aeroporto/i),
+      isolamento: campoDe(CC.viagem, vg, /^Isolamento/i),
+    });
+  }
+  function ccs() {
+    return Object.keys(CCD).map(ccInfo).sort(function (a, b) { return (a.posicao || 99) - (b.posicao || 99); });
+  }
+  function aerosCC(c) { return (c.aeroportos || []).filter(function (k) { return D.aeroportos[k]; }); }
+  function aeroCC(c) { const k = aerosCC(c)[0]; return k ? D.aeroportos[k] : null; }
+  function numeroCC(c) { return c.posicao ? String(c.posicao) : "C"; }
+
+  // Aeroportos principais (com rota desde Guarulhos) e todos os que aparecem
+  function aeroportosPrincipais() {
     const usados = {};
     unis().forEach(function (u) { if (posUni(u) && aeroDe(u)) usados[u.aeroporto] = true; });
+    ccs().forEach(function (c) { const k = aerosCC(c)[0]; if (k) usados[k] = true; });
+    delete usados[D.casa.iata];
+    return Object.keys(usados);
+  }
+  function aeroportosUsados() {
+    const usados = {};
+    aeroportosPrincipais().forEach(function (k) { usados[k] = true; });
+    ccs().forEach(function (c) { aerosCC(c).forEach(function (k) { usados[k] = true; }); });
     usados[D.casa.iata] = true;
     return Object.keys(usados).filter(function (k) { return D.aeroportos[k]; });
   }
+  function bateBusca(partes) {
+    if (!E.busca) return true;
+    return AG.semAcento(partes.join(" ")).toLowerCase().indexOf(AG.semAcento(E.busca).toLowerCase()) !== -1;
+  }
   function passaFiltro(u) {
+    if (E.filtro === "cc") return false;
     if (E.filtro === "common" && u.grupo !== "common") return false;
     if (E.filtro === "reserva" && u.grupo === "common") return false;
-    if (!E.busca) return true;
     const p = posUni(u);
-    const alvo = AG.semAcento([u.nome, u.curto, p ? p.cidade : "", u.aeroporto].join(" ")).toLowerCase();
-    return alvo.indexOf(AG.semAcento(E.busca).toLowerCase()) !== -1;
+    return bateBusca([u.nome, u.curto, p ? p.cidade : "", u.aeroporto]);
+  }
+  function passaFiltroCC(c) {
+    if (E.filtro !== "todas" && E.filtro !== "cc") return false;
+    return bateBusca([c.planilha, c.curto, c.cidade, "community college plano c"].concat(c.aeroportos || []));
   }
   function proximoPrazo(u) {
     return (u.eventos || []).filter(function (ev) {
@@ -158,6 +215,7 @@
     P.legenda = el("div", { class: "mapa-legenda", "aria-label": "Legenda" },
       el("p", null, el("span", { class: "leg-pin leg-common" }), "As 20 do Common App"),
       el("p", null, el("span", { class: "leg-pin leg-reserva" }), "Reservas"),
+      el("p", null, el("span", { class: "leg-pin leg-cc" }), "Community colleges (Plano C)"),
       el("p", null, el("span", { class: "leg-aero" }, "✈"), "Aeroporto"),
       el("p", null, el("span", { class: "leg-linha" }), "Linha reta (o voo de verdade faz escala)"));
 
@@ -271,8 +329,7 @@
       aplicarPrefs();
       atualizarZoom();
       if (E.sel) {
-        if (E.sel.tipo === "uni") selecionarUni(E.sel.id, { voar: true });
-        else selecionarAero(E.sel.id, { voar: true });
+        selecionar(E.sel, { voar: true });
       } else {
         voar(MUNDO, 3200);
       }
@@ -293,20 +350,29 @@
       paint: { "line-color": "#ffd166", "line-width": 1.6, "line-dasharray": [1.5, 1.5], "line-opacity": 0.8 } });
     map.addLayer({ id: "selecao-brilho", type: "line", source: "selecao", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#ffc233", "line-width": 9, "line-opacity": 0.25, "line-blur": 4 } });
-    map.addLayer({ id: "selecao", type: "line", source: "selecao", layout: { "line-cap": "round", "line-join": "round" },
+    map.addLayer({ id: "selecao", type: "line", source: "selecao", filter: ["!=", ["get", "tipo"], "alternativa"],
+      layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#ffc233", "line-width": ["match", ["get", "tipo"], "acesso", 3.5, 2.6] } });
+    // Outro aeroporto possível (community college com duas opções): tracejado
+    map.addLayer({ id: "selecao-alternativa", type: "line", source: "selecao", filter: ["==", ["get", "tipo"], "alternativa"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#ffc233", "line-width": 2.2, "line-dasharray": [2, 1.5] } });
   }
 
   function dadosRotas() {
     const c = casa();
-    return { type: "FeatureCollection", features: aeroportosUsados().filter(function (k) { return k !== D.casa.iata; }).map(function (k) {
+    return { type: "FeatureCollection", features: aeroportosPrincipais().map(function (k) {
       return { type: "Feature", properties: { iata: k }, geometry: { type: "LineString", coordinates: arco(c, D.aeroportos[k], 96) } };
     }) };
   }
   function dadosAcessos() {
-    return { type: "FeatureCollection", features: unis().filter(function (u) { return posUni(u) && aeroDe(u) && passaFiltro(u); }).map(function (u) {
+    const feats = unis().filter(function (u) { return posUni(u) && aeroDe(u) && passaFiltro(u); }).map(function (u) {
       return { type: "Feature", properties: { id: u.id }, geometry: { type: "LineString", coordinates: arco(posUni(u), aeroDe(u), 24) } };
-    }) };
+    });
+    ccs().filter(function (c) { return aeroCC(c) && passaFiltroCC(c); }).forEach(function (c) {
+      feats.push({ type: "Feature", properties: { id: "cc-" + c.id }, geometry: { type: "LineString", coordinates: arco(c, aeroCC(c), 24) } });
+    });
+    return { type: "FeatureCollection", features: feats };
   }
   function dadosSelecao() {
     const feats = [];
@@ -316,6 +382,14 @@
       if (p && a) {
         feats.push({ type: "Feature", properties: { tipo: "acesso" }, geometry: { type: "LineString", coordinates: arco(p, a, 24) } });
         feats.push({ type: "Feature", properties: { tipo: "voo" }, geometry: { type: "LineString", coordinates: arco(casa(), a, 128) } });
+      }
+    } else if (E.sel && E.sel.tipo === "cc") {
+      const c = ccInfo(E.sel.id);
+      if (c) {
+        aerosCC(c).forEach(function (k, i) {
+          feats.push({ type: "Feature", properties: { tipo: i === 0 ? "acesso" : "alternativa" }, geometry: { type: "LineString", coordinates: arco(c, D.aeroportos[k], 24) } });
+        });
+        if (aeroCC(c)) feats.push({ type: "Feature", properties: { tipo: "voo" }, geometry: { type: "LineString", coordinates: arco(casa(), aeroCC(c), 128) } });
       }
     } else if (E.sel && E.sel.tipo === "aero" && E.sel.id !== D.casa.iata) {
       feats.push({ type: "Feature", properties: { tipo: "voo" }, geometry: { type: "LineString", coordinates: arco(casa(), D.aeroportos[E.sel.id], 128) } });
@@ -336,6 +410,15 @@
       const raiz = el("div", { class: "mapa-pin" }, botao, nome);
       const marcador = new ml.Marker({ element: raiz, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(E.map);
       E.pins[u.id] = { raiz: raiz, botao: botao, nome: nome, marcador: marcador };
+    });
+    ccs().forEach(function (c) {
+      if (E.ccPins[c.id]) return;
+      const botao = el("button", { type: "button", class: "mapa-pin-ponto",
+        onclick: function (e) { e.stopPropagation(); pararGiro(); selecionarCC(c.id, { voar: true }); } });
+      const nome = el("span", { class: "mapa-pin-nome", "aria-hidden": "true" });
+      const raiz = el("div", { class: "mapa-pin pin-cc" }, botao, nome);
+      const marcador = new ml.Marker({ element: raiz, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(E.map);
+      E.ccPins[c.id] = { raiz: raiz, botao: botao, nome: nome, marcador: marcador };
     });
     aeroportosUsados().forEach(function (k) {
       if (E.aeros[k]) return;
@@ -365,10 +448,20 @@
       pin.raiz.className = "mapa-pin " + (u.grupo === "common" ? "pin-common" : "pin-reserva") +
         (E.sel && E.sel.tipo === "uni" && E.sel.id === id ? " selecionado" : "");
     });
+    ccs().forEach(function (c) {
+      const pin = E.ccPins[c.id];
+      if (!pin) return;
+      pin.botao.textContent = numeroCC(c);
+      pin.botao.setAttribute("aria-label", c.curto + ", community college" + (c.posicao ? ", nº " + c.posicao + " no Plano C" : "") + ". Ver no mapa");
+      pin.botao.title = c.planilha;
+      pin.nome.textContent = c.curto;
+      pin.raiz.classList.toggle("selecionado", !!(E.sel && E.sel.tipo === "cc" && E.sel.id === c.id));
+    });
     const uSel = E.sel && E.sel.tipo === "uni" ? AG.modelo.porId[E.sel.id] : null;
+    const cSel = E.sel && E.sel.tipo === "cc" ? CCD[E.sel.id] : null;
     Object.keys(E.aeros).forEach(function (k) {
       E.aeros[k].raiz.classList.toggle("selecionado", !!(E.sel && E.sel.tipo === "aero" && E.sel.id === k));
-      E.aeros[k].raiz.classList.toggle("da-escolhida", !!(uSel && uSel.aeroporto === k));
+      E.aeros[k].raiz.classList.toggle("da-escolhida", !!((uSel && uSel.aeroporto === k) || (cSel && cSel.aeroportos.indexOf(k) !== -1)));
     });
     aplicarFiltroNosPins();
   }
@@ -377,6 +470,10 @@
     unis().forEach(function (u) {
       const pin = E.pins[u.id];
       if (pin) pin.raiz.style.display = passaFiltro(u) ? "" : "none";
+    });
+    ccs().forEach(function (c) {
+      const pin = E.ccPins[c.id];
+      if (pin) pin.raiz.style.display = passaFiltroCC(c) ? "" : "none";
     });
     if (E.pronto && E.map.getSource("acessos")) E.map.getSource("acessos").setData(dadosAcessos());
   }
@@ -481,6 +578,32 @@
     }
   }
 
+  function selecionarCC(id, op) {
+    const c = ccInfo(id);
+    if (!c) return;
+    E.sel = { tipo: "cc", id: id };
+    mudarEndereco("cc-" + id);
+    desenharCartao();
+    desenharLista();
+    if (!E.pronto) return;
+    atualizarPins();
+    E.map.getSource("selecao").setData(dadosSelecao());
+    if (op && op.voar) {
+      // Enquadra o campus e todos os aeroportos dela: usa o par mais distante
+      const pts = [c].concat(aerosCC(c).map(function (k) { return D.aeroportos[k]; }));
+      let par = null, maior = -1;
+      pts.forEach(function (x, i) { pts.slice(i + 1).forEach(function (y) { const d = km(x, y); if (d > maior) { maior = d; par = [x, y]; } }); });
+      if (par) enquadrar(par[0], par[1], { zoomMax: 11.5 });
+      else voar({ center: [c.lng, c.lat], zoom: 11, pitch: 0, bearing: 0 });
+    }
+  }
+
+  function selecionar(sel, op) {
+    if (sel.tipo === "uni") selecionarUni(sel.id, op);
+    else if (sel.tipo === "cc") selecionarCC(sel.id, op);
+    else selecionarAero(sel.id, op);
+  }
+
   function selecionarAero(iata, op) {
     const a = D.aeroportos[iata];
     if (!a) return;
@@ -540,6 +663,7 @@
     if (!E.sel) { cartao.hidden = true; return; }
     cartao.hidden = false;
     if (E.sel.tipo === "uni") cartaoUni(cartao, AG.modelo.porId[E.sel.id]);
+    else if (E.sel.tipo === "cc") cartaoCC(cartao, ccInfo(E.sel.id));
     else cartaoAero(cartao, E.sel.id);
   }
 
@@ -577,21 +701,60 @@
       el("a", { href: linkGoogleMaps(p), target: "_blank", rel: "noopener" }, "Google Maps")));
   }
 
+  function cartaoCC(cartao, c) {
+    if (!c) { cartao.hidden = true; return; }
+    const ks = aerosCC(c), a = aeroCC(c);
+    const escalas = c.escalas === "" ? "" : typeof c.escalas === "number" ? (c.escalas === 0 ? "voo direto" : c.escalas + (c.escalas === 1 ? " escala" : " escalas")) : String(c.escalas);
+    const viagem = [c.horas ? String(c.horas) + " de viagem" : "", escalas, c.passagem ? "passagem ida e volta R$ " + c.passagem : ""].filter(Boolean).join(", ");
+    cartao.appendChild(cabecalhoCartao(
+      "Community college" + (c.posicao ? " · nº " + c.posicao + " no Plano C" : ""), c.planilha, c.cidade));
+    cartao.appendChild(el("dl", { class: "mapa-fatos" },
+      c.campus ? fato("Campus", c.campus + ".") : null,
+      c.nota !== "" || c.total ? fato("Na planilha", [
+        c.nota !== "" ? "Nota " + AG.formatarValor(c.nota) + " de 10" : "",
+        c.nota !== "" && c.total ? " · " : "",
+        c.total ? AG.dolares(c.total) + " por ano (tudo)" : ""]) : null,
+      ks.length ? fato(ks.length > 1 ? "Aeroportos" : "Aeroporto mais perto", el("ul", { class: "mapa-quem mapa-quem-longo" }, ks.map(function (k, i) {
+        return el("li", null, el("button", { type: "button", class: "mapa-link", onclick: function () { selecionarAero(k, { voar: true }); } }, k + " · " + D.aeroportos[k].nome),
+          textoKm(km(c, D.aeroportos[k])) + " do campus em linha reta" + (ks.length > 1 ? (i === 0 ? " (o principal na planilha)" : " (outra opção)") : "") + ".");
+      }))) : null,
+      c.doAeroporto ? fato("Do aeroporto até a faculdade", String(c.doAeroporto) + " (planilha).") : null,
+      a ? fato("Desde Guarulhos", [
+        textoKm(km(casa(), a)) + " em linha reta até " + ks[0] + ".",
+        viagem ? [el("br"), viagem.charAt(0).toUpperCase() + viagem.slice(1) + " (planilha)."] : null]) : null,
+      c.isolamento ? fato("Isolamento", String(c.isolamento)) : null,
+      fato("Coordenadas", textoCoord(c))));
+    cartao.appendChild(el("div", { class: "mapa-acoes" },
+      el("button", { type: "button", class: "botao", onclick: function () { verCampus(c); } }, "Ver o campus de perto (3D)"),
+      a ? el("button", { type: "button", class: "botao botao-secundario", onclick: function () { verCaminho(a); } }, "Caminho desde Guarulhos") : null,
+      el("a", { class: "botao botao-secundario", href: "#/community" }, "Ver no Plano C")));
+    cartao.appendChild(el("p", { class: "mapa-externos" },
+      el("a", { href: linkGoogleEarth(c, 1400), target: "_blank", rel: "noopener" }, "Abrir no Google Earth"), " · ",
+      el("a", { href: linkGoogleMaps(c), target: "_blank", rel: "noopener" }, "Google Maps")));
+  }
+
   function cartaoAero(cartao, iata) {
     const a = D.aeroportos[iata];
     const ehCasa = iata === D.casa.iata;
     const quem = unis().filter(function (u) { return u.aeroporto === iata && posUni(u); })
       .map(function (u) { return { u: u, d: km(posUni(u), a) }; })
       .sort(function (x, y) { return x.d - y.d; });
+    const quemCC = ccs().filter(function (c) { return aerosCC(c).indexOf(iata) !== -1; })
+      .map(function (c) { return { c: c, d: km(c, a), principal: aerosCC(c)[0] === iata }; })
+      .sort(function (x, y) { return x.d - y.d; });
+    const outros = aeroportosUsados().filter(function (k) { return k !== iata; }).map(function (k) { return km(a, D.aeroportos[k]); });
     cartao.appendChild(cabecalhoCartao(ehCasa ? "Casa · ponto de partida" : "Aeroporto", iata + " · " + a.nome, a.cidade));
     cartao.appendChild(el("dl", { class: "mapa-fatos" },
       !ehCasa ? fato("Desde Guarulhos", textoKm(km(casa(), a)) + " em linha reta.") : null,
-      ehCasa ? fato("Aeroportos das suas faculdades", (aeroportosUsados().length - 1) + " aeroportos, de " +
-        textoKm(Math.min.apply(null, aeroportosUsados().filter(function (k) { return k !== iata; }).map(function (k) { return km(a, D.aeroportos[k]); }))) + " a " +
-        textoKm(Math.max.apply(null, aeroportosUsados().filter(function (k) { return k !== iata; }).map(function (k) { return km(a, D.aeroportos[k]); }))) + " em linha reta.") : null,
+      ehCasa ? fato("Aeroportos no mapa", outros.length + " aeroportos (faculdades e community colleges), de " +
+        textoKm(Math.min.apply(null, outros)) + " a " + textoKm(Math.max.apply(null, outros)) + " em linha reta.") : null,
       quem.length ? fato("Faculdades que usam este aeroporto", el("ul", { class: "mapa-quem" }, quem.map(function (x) {
         return el("li", null, el("button", { type: "button", class: "mapa-link", onclick: function () { selecionarUni(x.u.id, { voar: true }); } }, x.u.curto),
           " · " + textoKm(x.d) + " em linha reta");
+      }))) : null,
+      quemCC.length ? fato("Community colleges", el("ul", { class: "mapa-quem" }, quemCC.map(function (x) {
+        return el("li", null, el("button", { type: "button", class: "mapa-link", onclick: function () { selecionarCC(x.c.id, { voar: true }); } }, x.c.curto),
+          " · " + textoKm(x.d) + " em linha reta" + (x.principal ? "" : " (outra opção)"));
       }))) : null,
       fato("Coordenadas", textoCoord(a))));
     cartao.appendChild(el("p", { class: "mapa-externos" },
@@ -607,31 +770,51 @@
     const todas = unis();
     const comPos = todas.filter(posUni);
     const nCommon = comPos.filter(function (u) { return u.grupo === "common"; }).length;
+    const listaCC = ccs();
     AG.limpar(P.chips);
-    [["todas", "Todas (" + comPos.length + ")"], ["common", "As 20 (" + nCommon + ")"], ["reserva", "Reservas (" + (comPos.length - nCommon) + ")"]].forEach(function (f) {
+    [["todas", "Todas (" + (comPos.length + listaCC.length) + ")"], ["common", "As 20 (" + nCommon + ")"], ["reserva", "Reservas (" + (comPos.length - nCommon) + ")"],
+      ["cc", "Community (" + listaCC.length + ")"]].forEach(function (f) {
       P.chips.appendChild(el("button", { type: "button", class: "filtro" + (E.filtro === f[0] ? " ativo" : ""), "aria-pressed": E.filtro === f[0] ? "true" : "false",
         onclick: function () { E.filtro = f[0]; desenharLista(); aplicarFiltroNosPins(); } }, f[1]));
     });
     AG.limpar(P.lista);
     const visiveis = comPos.filter(passaFiltro);
-    if (!visiveis.length) P.lista.appendChild(el("li", { class: "vazio" }, "Nenhuma faculdade com esse nome."));
+    const ccVisiveis = listaCC.filter(passaFiltroCC);
+    if (!visiveis.length && !ccVisiveis.length) P.lista.appendChild(el("li", { class: "vazio" }, "Nenhuma faculdade com esse nome."));
     visiveis.forEach(function (u) {
       const p = posUni(u);
       const ativo = E.sel && E.sel.tipo === "uni" && E.sel.id === u.id;
       P.lista.appendChild(el("li", null, el("button", { type: "button", class: "mapa-item" + (ativo ? " ativo" : ""), "aria-current": ativo ? "true" : null,
         onclick: function () { pararGiro(); selecionarUni(u.id, { voar: true }); },
-        onmouseenter: function () { destacar(u.id, true); }, onmouseleave: function () { destacar(u.id, false); },
-        onfocus: function () { destacar(u.id, true); }, onblur: function () { destacar(u.id, false); } },
+        onmouseenter: function () { destacar(E.pins[u.id], true); }, onmouseleave: function () { destacar(E.pins[u.id], false); },
+        onfocus: function () { destacar(E.pins[u.id], true); }, onblur: function () { destacar(E.pins[u.id], false); } },
         el("span", { class: "mapa-item-num " + (u.grupo === "common" ? "pin-common" : "pin-reserva") }, u.grupo === "common" ? String(u.prioridade) : "R"),
         el("span", { class: "mapa-item-texto" }, el("strong", null, u.curto), el("small", null, p.cidade)),
         u.aeroporto ? el("span", { class: "mapa-item-aero" }, u.aeroporto) : null)));
     });
-    const sem = todas.filter(function (u) { return !posUni(u); });
-    P.semPosicao.textContent = sem.length ? "Sem posição no mapa: " + sem.map(function (u) { return u.curto; }).join(", ") + ". Para aparecer, ponha as coordenadas em dados/mapa.js." : "";
+    if (ccVisiveis.length) {
+      P.lista.appendChild(el("li", { class: "mapa-lista-titulo" }, "Community colleges · Plano C"));
+      ccVisiveis.forEach(function (c) {
+        const ativo = E.sel && E.sel.tipo === "cc" && E.sel.id === c.id;
+        P.lista.appendChild(el("li", null, el("button", { type: "button", class: "mapa-item" + (ativo ? " ativo" : ""), "aria-current": ativo ? "true" : null,
+          onclick: function () { pararGiro(); selecionarCC(c.id, { voar: true }); },
+          onmouseenter: function () { destacar(E.ccPins[c.id], true); }, onmouseleave: function () { destacar(E.ccPins[c.id], false); },
+          onfocus: function () { destacar(E.ccPins[c.id], true); }, onblur: function () { destacar(E.ccPins[c.id], false); } },
+          el("span", { class: "mapa-item-num pin-cc", "aria-label": c.posicao ? "nº " + c.posicao + " no Plano C" : null }, numeroCC(c)),
+          el("span", { class: "mapa-item-texto" }, el("strong", null, c.curto), el("small", null, c.cidade)),
+          aerosCC(c)[0] ? el("span", { class: "mapa-item-aero" }, aerosCC(c)[0]) : null)));
+      });
+    }
+    const sem = todas.filter(function (u) { return !posUni(u); }).map(function (u) { return u.curto; });
+    // Community college da aba 8 que ainda não tem posição em dados/mapa.js
+    const noMapa = {};
+    listaCC.forEach(function (c) { noMapa[AG.chaveNome(c.planilha)] = true; });
+    const r = AG.community && AG.community.ranking;
+    (r ? r.linhas : []).forEach(function (l) { if (l[1] && !noMapa[AG.chaveNome(l[1])]) sem.push(String(l[1])); });
+    P.semPosicao.textContent = sem.length ? "Sem posição no mapa: " + sem.join(", ") + ". Para aparecer, ponha as coordenadas em dados/mapa.js." : "";
   }
 
-  function destacar(id, sim) {
-    const pin = E.pins[id];
+  function destacar(pin, sim) {
     if (pin) pin.raiz.classList.toggle("destaque", sim);
   }
 
@@ -640,19 +823,20 @@
   // ---------------------------------------------------------------
   AG.telas.mapa = function (alvo, params) {
     alvo.appendChild(AG.cabecalhoPagina("Mapa",
-      "Onde fica cada faculdade, o aeroporto mais perto e o caminho desde Guarulhos. Arraste para girar o globo, use a roda do mouse (ou dois dedos) para aproximar e o botão direito (ou Ctrl + arrastar) para inclinar."));
+      "Onde fica cada faculdade e cada community college do Plano C, o aeroporto mais perto e o caminho desde Guarulhos. Arraste para girar o globo, use a roda do mouse (ou dois dedos) para aproximar e o botão direito (ou Ctrl + arrastar) para inclinar."));
 
     if (!E.raiz) montarRaiz();
     alvo.appendChild(E.raiz);
 
-    // Faculdade (ou aeroporto) vinda do endereço: #/mapa/grinnell ou #/mapa/aeroporto-BDL
+    // Lugar vindo do endereço: #/mapa/grinnell, #/mapa/cc-foothill ou #/mapa/aeroporto-BDL
     const pedido = params && params[0];
     if (pedido) {
       const aero = /^aeroporto-([A-Z]{3})$/.exec(pedido);
-      const novo = aero ? { tipo: "aero", id: aero[1] } : { tipo: "uni", id: pedido };
+      const cc = /^cc-(\w+)$/.exec(pedido);
+      const novo = aero ? { tipo: "aero", id: aero[1] } : cc ? { tipo: "cc", id: cc[1] } : { tipo: "uni", id: pedido };
       if (!E.sel || E.sel.tipo !== novo.tipo || E.sel.id !== novo.id) {
         E.sel = novo;
-        if (E.pronto) (novo.tipo === "uni" ? selecionarUni : selecionarAero)(novo.id, { voar: true });
+        if (E.pronto) selecionar(novo, { voar: true });
       }
     }
 
@@ -681,4 +865,9 @@
 
   // Para outras telas mostrarem um link "Ver no mapa"
   AG.temNoMapa = function (id) { return !!D.universidades[id]; };
+  // Para o Plano C: o id no mapa de uma community college pelo nome da planilha
+  AG.ccNoMapa = function (nome) {
+    const chave = AG.chaveNome(nome);
+    return Object.keys(CCD).filter(function (id) { return AG.chaveNome(CCD[id].planilha) === chave; })[0] || null;
+  };
 })();

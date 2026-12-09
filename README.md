@@ -29,7 +29,7 @@ plano C de community colleges e transferência. Junta a planilha **Lista_Final_U
 | Tarefas pedidas / Tarefas para o Gustavo | O que a Ana Paula pede para o Gustavo fazer (com faculdade e prazo, se quiser); ele marca quando terminar |
 | Aprovações / Minhas mudanças | Só com o login ligado: o que a Ana Paula mudou, para o Gustavo aprovar ou recusar |
 | Universidades | As faculdades com filtros e ordenação, e o botão **Adicionar universidade** |
-| Mapa | Globo 3D (satélite ou mapa de ruas) com cada faculdade, os aeroportos e as rotas desde Guarulhos; clique numa faculdade para ver distâncias, voos, o campus de perto em 3D e o link para o Google Earth. Precisa de internet |
+| Mapa | Globo 3D (satélite ou mapa de ruas) com cada faculdade, as community colleges do Plano C, os aeroportos e as rotas desde Guarulhos; clique numa faculdade para ver distâncias, voos, o campus de perto em 3D e o link para o Google Earth. Precisa de internet |
 | Página de cada faculdade | O que enviar (checklist), prazos, inglês, links oficiais, suas notas, resumo e **tudo** o que a planilha tem sobre ela |
 | Minhas inscrições | A tabela do artefato, com status editável e download em `.csv` (no celular vira cartões) |
 | Meu Common App | A lista que você escolheu no Common App, conferida com o seu plano (veja abaixo) |
@@ -64,7 +64,8 @@ dados/planilha.js     GERADO pelo script a partir da planilha (não edite à mã
 dados/curadoria.js    escrito à mão: prazos com data, inglês, documentos, links (edite à vontade)
 dados/perfil.js       seu perfil e a lista de documentos (edite à vontade)
 dados/transferencia-bolsa.js  escrito à mão: 46 faculdades e se dão bolsa para estrangeiro transferido, com fontes oficiais (edite à vontade)
-dados/mapa.js         escrito à mão: coordenadas de cada faculdade e aeroporto para o mapa (faculdade nova: ponha a dela aqui)
+dados/adicionadas.js  escrito à mão: faculdades novas niveladas com as outras (uma linha em cada aba, notas, prazos, fontes)
+dados/mapa.js         escrito à mão: coordenadas de cada faculdade, community college e aeroporto para o mapa (faculdade nova: ponha a dela aqui)
 tipografia/           as fontes (Barlow Condensed e Public Sans), funcionam sem internet
 ferramentas/          script que atualiza dados/planilha.js a partir da planilha
 ```
