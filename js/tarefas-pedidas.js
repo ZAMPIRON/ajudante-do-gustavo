@@ -6,6 +6,11 @@
 //   { texto, uniId, prazo (AAAA-MM-DD), por, porNome, criadaEm, feita, feitaEm }
 // Não passam pela aprovação: o Gustavo recebe um aviso quando chega uma
 // tarefa nova, e quem pediu recebe um aviso quando ele termina.
+//
+// Respostas: grupo "respostasTarefa", uma chave por resposta
+// ("<id da tarefa>~<id da resposta>"), para ninguém apagar a do outro:
+//   { tarefa, texto, por, porNome, em }
+// Quem não escreveu a resposta recebe um aviso quando ela chega.
 // =====================================================================
 (function () {
   "use strict";
@@ -13,6 +18,7 @@
   const AG = window.AG;
   const el = AG.el;
   const GRUPO = "tarefasPedidas";
+  const GRUPO_RESPOSTAS = "respostasTarefa";
 
   function eu() {
     return AG.nuvem && AG.nuvem.usuario ? AG.nuvem.usuario() : null;
@@ -62,7 +68,39 @@
         : { feita: false, feitaEm: "", feitaPor: "" }));
     },
     apagar: function (id) {
+      AG.tarefasPedidas.respostas(id).forEach(function (r) { AG.salvo.escrever(GRUPO_RESPOSTAS, r.chave, null); });
       AG.salvo.escrever(GRUPO, id, null);
+    },
+    GRUPO_RESPOSTAS: GRUPO_RESPOSTAS,
+    // Respostas de uma tarefa, da mais antiga para a mais nova
+    respostas: function (id) {
+      const g = AG.salvo.grupo(GRUPO_RESPOSTAS);
+      return Object.keys(g)
+        .filter(function (k) { return g[k] && g[k].tarefa === id; })
+        .map(function (k) { return Object.assign({ chave: k }, g[k]); })
+        .sort(function (a, b) { return String(a.em || "").localeCompare(String(b.em || "")); });
+    },
+    responder: function (id, texto) {
+      const t = AG.salvo.ler(GRUPO, id, null);
+      const limpo = String(texto || "").trim();
+      if (!t || !limpo) return false;
+      const quem = eu();
+      const chave = id + "~r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      AG.salvo.escrever(GRUPO_RESPOSTAS, chave, {
+        tarefa: id,
+        texto: limpo,
+        por: quem ? quem.id : "",
+        porNome: quem ? quem.nome : "",
+        em: new Date().toISOString(),
+      });
+      return true;
+    },
+    // Para quem vai a resposta (o "outro" da conversa)
+    destinatario: function (t) {
+      const quem = eu();
+      if (!quem) return "";
+      if (quem.aprova) return t.porNome && t.por !== quem.id ? t.porNome : "";
+      return "Gustavo";
     },
     // Quem pode apagar: quem pediu (ou qualquer um, sem login)
     podeApagar: function (t) {
@@ -74,6 +112,55 @@
   function dataCurta(iso) {
     const d = new Date(iso);
     return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  }
+
+  function dataEHora(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : dataCurta(iso) + ", " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Conversa de uma tarefa: as respostas + o botão "Responder" (abre a caixa)
+  function blocoRespostas(t) {
+    const respostas = AG.tarefasPedidas.respostas(t.id);
+    const para = AG.tarefasPedidas.destinatario(t);
+    const caixa = el("div", { class: "tarefa-responder" });
+
+    function abrirForm() {
+      AG.limpar(caixa);
+      const campoId = "resposta-" + t.id;
+      const texto = el("textarea", { class: "campo-texto", id: campoId, rows: 2,
+        placeholder: para ? "Escreva a resposta para " + para : "Escreva a resposta" });
+      const form = el("form", { class: "tarefa-responder-form" },
+        el("label", { for: campoId, class: "rotulo-campo" }, para ? "Resposta para " + para : "Resposta"),
+        texto,
+        el("div", { class: "tarefa-responder-botoes" },
+          el("button", { type: "submit", class: "botao" }, para ? "Enviar para " + para : "Enviar resposta"),
+          el("button", { type: "button", class: "botao botao-secundario", onclick: fechar }, "Cancelar")));
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!texto.value.trim()) { texto.focus(); return; }
+        AG.tarefasPedidas.responder(t.id, texto.value);
+        AG.aviso(para ? "Resposta enviada para " + para + "." : "Resposta salva.");
+        AG.redesenhar();
+      });
+      caixa.appendChild(form);
+      texto.focus();
+    }
+    function fechar() {
+      AG.limpar(caixa);
+      caixa.appendChild(el("button", { type: "button", class: "botao-icone tarefa-responder-abrir",
+        "aria-label": "Responder a tarefa: " + t.texto, onclick: abrirForm },
+        respostas.length ? "Responder de novo" : "Responder"));
+    }
+    fechar();
+
+    return el("div", { class: "tarefa-respostas" },
+      respostas.length ? el("ul", { class: "tarefa-respostas-lista", "aria-label": "Respostas" }, respostas.map(function (r) {
+        return el("li", { class: "tarefa-resposta" },
+          el("p", { class: "tarefa-resposta-quem" }, el("strong", null, r.porNome || "Resposta"), " · " + dataEHora(r.em)),
+          el("p", { class: "tarefa-resposta-texto" }, r.texto));
+      })) : null,
+      caixa);
   }
 
   // Lista com caixinhas. opcoes: { semUni: true } esconde o nome da faculdade
@@ -96,7 +183,8 @@
             u && !opcoes.semUni ? [" · ", el("a", { href: "#/universidade/" + u.id }, u.curto)] : null,
             t.prazo && !t.feita ? [" · até " + AG.data.curta(t.prazo) + " ", AG.chipPrazo(t.prazo)] : null,
             !t.feita ? [" · ", AG.mudarData(t.prazo, t.texto, function (nova) { AG.tarefasPedidas.mudarPrazo(t.id, nova); })] : null,
-            t.feita && t.feitaEm ? " · feita em " + dataCurta(t.feitaEm) + (t.feitaPor ? " por " + t.feitaPor : "") : null)),
+            t.feita && t.feitaEm ? " · feita em " + dataCurta(t.feitaEm) + (t.feitaPor ? " por " + t.feitaPor : "") : null),
+          blocoRespostas(t)),
         AG.tarefasPedidas.podeApagar(t) ? el("button", { type: "button", class: "botao-icone", "aria-label": "Apagar tarefa: " + t.texto,
           onclick: function () {
             if (!confirm("Apagar a tarefa “" + t.texto + "”?")) return;

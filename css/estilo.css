@@ -852,7 +852,7 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 
 /* ---------- Tarefas pedidas ---------- */
 .tarefa-pedida { align-items: flex-start; }
-.tarefa-pedida-corpo { min-width: 0; }
+.tarefa-pedida-corpo { min-width: 0; flex: 1; }
 .tarefa-pedida-meta { margin: 2px 0 0 28px; font-size: 13px; color: var(--tinta-suave); }
 .tarefa-pedida.feita .tarefa-pedida-meta { text-decoration: none; }
 .tarefa-pedida-quadro { max-width: 760px; }
@@ -861,6 +861,19 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 .tarefa-pedida-form textarea { resize: vertical; }
 .tarefa-pedida-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px 16px; }
 .tarefa-pedida-form .botao { justify-self: start; }
+.tarefa-respostas { margin: 4px 0 0 28px; display: grid; gap: 6px; }
+.tarefa-respostas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tarefa-resposta { background: #f3f6fb; border-left: 3px solid var(--linha); border-radius: 6px; padding: 6px 10px; }
+.tarefa-resposta p { margin: 0; }
+.tarefa-resposta-quem { font-size: 12px; color: var(--tinta-suave); }
+.tarefa-resposta-texto { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarefa-responder-abrir { padding-left: 0; justify-self: start; }
+.tarefa-responder-abrir:hover { color: var(--passaporte); }
+.tarefa-responder-form { display: grid; gap: 6px; max-width: 560px; }
+.tarefa-responder-form .campo-texto { min-width: 0; width: 100%; resize: vertical; }
+.tarefa-responder-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Tarefa feita: a resposta não fica riscada */
+.tarefa.feita .tarefa-respostas span { text-decoration: none; color: inherit; }
 
 /* ---------- Aprovações ---------- */
 .aprov-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 900px; }

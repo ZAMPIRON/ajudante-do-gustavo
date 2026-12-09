@@ -132,7 +132,8 @@
     if (quem) partes.push("Quem está usando o site e falando com você agora: " + quem.nome + (quem.aprova ? " (o próprio Gustavo)" : " (mãe do Gustavo; o que ela muda vira um pedido de aprovação para ele, menos as tarefas pedidas)"));
     const pedidas = AG.tarefasPedidas.todas();
     partes.push("Tarefas pedidas ao Gustavo (id: [x] feita, texto, faculdade, prazo, quem pediu):\n" + (pedidas.map(function (t) {
-      return "  " + t.id + ": [" + (t.feita ? "x" : " ") + "] " + t.texto + (t.uniId ? " — " + t.uniId : "") + (t.prazo ? " — até " + t.prazo : "") + (t.porNome ? " — " + t.porNome : "");
+      return "  " + t.id + ": [" + (t.feita ? "x" : " ") + "] " + t.texto + (t.uniId ? " — " + t.uniId : "") + (t.prazo ? " — até " + t.prazo : "") + (t.porNome ? " — " + t.porNome : "") +
+        AG.tarefasPedidas.respostas(t.id).map(function (r) { return "\n      resposta de " + (r.porNome || "?") + " (" + String(r.em || "").slice(0, 10) + "): " + r.texto; }).join("");
     }).join("\n") || "  nenhuma"));
     partes.push("Duolingo atual: " + AG.seuDuolingo());
     if (AG.cambio && AG.cambio.resumo()) partes.push(AG.cambio.resumo() + ". Para converter, use essa cotação e diga qual usou.");
