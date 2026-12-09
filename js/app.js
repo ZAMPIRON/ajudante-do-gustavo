@@ -15,15 +15,19 @@
     { grupo: "Hoje", itens: [
       { rota: "painel", texto: "Painel" },
       { rota: "prazos", texto: "Prazos", contador: contarPrazosProximos },
+      { rota: "tarefas", texto: textoTarefas, contador: contarTarefas },
+      { rota: "aprovacoes", texto: textoAprovacoes, contador: contarAprovacoes, mostrar: comLogin },
     ] },
     { grupo: "Candidatura", itens: [
       { rota: "universidades", texto: "Universidades" },
+      { rota: "mapa", texto: "Mapa" },
       { rota: "inscricoes", texto: "Minhas inscrições" },
+      { rota: "commonapp", texto: "Meu Common App", contador: contarAlertasCommonApp },
       { rota: "documentos", texto: "Documentos" },
       { rota: "perfil", texto: "Perfil" },
     ] },
     { grupo: "Planos e dinheiro", itens: [
-      { rota: "dinheiro", texto: "Dinheiro" },
+      { rota: "dinheiro", texto: "Dinheiro e dólar" },
       { rota: "community", texto: "Plano C: community colleges" },
       { rota: "transferencia", texto: "Transferência" },
     ] },
@@ -39,9 +43,9 @@
 
   const TITULOS = {
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
-    inscricoes: "Minhas inscrições", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro",
+    inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro e dólar",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
-    planilhas: "Planilhas originais", fontes: "Fontes",
+    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações", tarefas: "Tarefas pedidas", mapa: "Mapa",
   };
 
   function contarPrazosProximos() {
@@ -51,31 +55,61 @@
     }).length;
   }
 
+  // Só com o login ligado (config-nuvem.js)
+  function comLogin() {
+    return AG.nuvem && AG.nuvem.ativa && AG.nuvem.usuario();
+  }
+  function textoAprovacoes() {
+    return AG.nuvem.aprova() ? "Aprovações" : "Minhas mudanças";
+  }
+  function contarAprovacoes() {
+    const p = AG.nuvem.pendentes();
+    return AG.nuvem.aprova() ? p.length : 0;
+  }
+
+  function textoTarefas() {
+    return comLogin() && !AG.nuvem.aprova() ? "Tarefas para o Gustavo" : "Tarefas pedidas";
+  }
+  function contarTarefas() {
+    return AG.tarefasPedidas.pendentes().length;
+  }
+
+  function contarAlertasCommonApp() {
+    return AG.commonApp ? AG.commonApp.conferir().filter(function (c) { return c.nivel === "alerta"; }).length : 0;
+  }
+
   function lerRota() {
     const partes = (location.hash || "#/painel").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
     return { nome: partes[0] || "painel", params: partes.slice(1) };
   }
 
+  let telaDoMenu = "painel";
   function desenharMenu(rotaAtual) {
+    telaDoMenu = rotaAtual;
     const nav = document.getElementById("menu-lista");
     AG.limpar(nav);
     const ativa = ROTA_DO_MENU[rotaAtual] || rotaAtual;
     MENU.forEach(function (g) {
       nav.appendChild(el("div", { class: "menu-grupo" },
         el("p", { class: "menu-grupo-nome" }, g.grupo),
-        el("ul", null, g.itens.map(function (item) {
+        el("ul", null, g.itens.filter(function (item) { return !item.mostrar || item.mostrar(); }).map(function (item) {
           const n = item.contador ? item.contador() : 0;
+          const texto = typeof item.texto === "function" ? item.texto() : item.texto;
           return el("li", null, el("a", {
             href: "#/" + item.rota,
             class: "menu-link" + (item.rota === ativa ? " ativo" : ""),
             "aria-current": item.rota === ativa ? "page" : null,
-          }, el("span", null, item.texto), n ? el("span", { class: "menu-contador", "aria-label": n + " prazos nos próximos 14 dias" }, String(n)) : null));
+          }, el("span", null, texto), n ? el("span", { class: "menu-contador", "aria-label": n + (item.rota === "prazos" ? " prazos nos próximos 14 dias" : item.rota === "aprovacoes" ? " esperando aprovação" : item.rota === "tarefas" ? " tarefas abertas" : " alertas") }, String(n)) : null));
         }))
       ));
     });
   }
 
-  function desenhar() {
+  // opcoes.manterPosicao: redesenha sem voltar ao topo (usado quando o Claude muda algo)
+  function desenhar(opcoes) {
+    opcoes = opcoes && opcoes.manterPosicao ? opcoes : {};
+    const rolagem = window.scrollY;
+    AG.remontarModelo();
     const rota = lerRota();
     const tela = AG.telas[rota.nome] ? rota.nome : "painel";
     const conteudo = document.getElementById("conteudo");
@@ -91,6 +125,10 @@
     }
     const u = tela === "universidade" ? AG.modelo.porId[rota.params[0]] : null;
     document.title = (u ? u.nome : TITULOS[tela] || "Ajudante") + " | Ajudante do Gustavo";
+    if (opcoes.manterPosicao) {
+      window.scrollTo(0, rolagem);
+      return;
+    }
     document.body.classList.remove("menu-aberto");
     const botaoMenu = document.getElementById("botao-menu");
     botaoMenu.setAttribute("aria-expanded", "false");
@@ -109,6 +147,20 @@
     else desenhar();
   };
 
+  // Atualiza só os contadores do menu (ex.: alertas do Common App)
+  AG.atualizarMenu = function () {
+    desenharMenu(telaDoMenu);
+  };
+
+  // Redesenha a tela atual no mesmo lugar da rolagem
+  AG.redesenhar = function () {
+    desenhar({ manterPosicao: true });
+  };
+
+  AG.rotaAtual = function () {
+    return (location.hash || "#/painel").replace(/^#\/?/, "") || "painel";
+  };
+
   window.addEventListener("hashchange", desenhar);
   window.addEventListener("DOMContentLoaded", function () {
     const botao = document.getElementById("botao-menu");
@@ -117,11 +169,21 @@
       botao.setAttribute("aria-expanded", aberto ? "true" : "false");
       botao.textContent = aberto ? "Fechar" : "Menu";
     });
+    // Fecha o menu do celular com Esc
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("menu-aberto")) {
+        document.body.classList.remove("menu-aberto");
+        botao.setAttribute("aria-expanded", "false");
+        botao.textContent = "Menu";
+        botao.focus();
+      }
+    });
     if (!window.PLANILHA || !window.CURADORIA) {
       document.getElementById("conteudo").appendChild(el("p", { class: "erro" },
         "Não encontrei os arquivos de dados (pasta dados/). Confira se a pasta está ao lado do index.html."));
       return;
     }
-    desenhar();
+    // Com o login ligado, espera a pessoa entrar e os dados chegarem
+    AG.nuvem.iniciar(desenhar);
   });
 })();

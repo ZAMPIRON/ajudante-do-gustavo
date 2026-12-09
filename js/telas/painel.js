@@ -33,7 +33,7 @@
     const classe = AG.classeStatus(AG.statusDe(ev.uni));
     if (classe === "st-desisti") return false;
     if (ev.uni.grupo === "common") return true;
-    return classe === "st-andamento" || classe === "st-enviada" || classe === "st-completa";
+    return classe === "st-andamento" || classe === "st-pronta" || classe === "st-enviada" || classe === "st-completa";
   }
 
   function linhaDoPainel(grupo, indice) {
@@ -92,22 +92,23 @@
       cab,
       lista,
       el("p", { class: "painel-rodape" },
-        "Marque um prazo como feito na aba ",
+        "Para mudar uma data ou marcar como feito, vá na aba ",
         el("a", { href: "#/prazos" }, "Prazos"),
-        " para ele sair daqui.")
+        ".")
     );
   }
 
   // Barra segmentada: como estão as 20 do Common App
   function resumoDas20() {
     const das20 = AG.modelo.universidades.filter(function (u) { return u.grupo === "common"; });
-    const contagem = { completa: 0, enviada: 0, andamento: 0, resto: 0 };
+    const contagem = { completa: 0, enviada: 0, pronta: 0, andamento: 0, resto: 0 };
     const restoDetalhe = {};
     das20.forEach(function (u) {
       const s = AG.statusDe(u);
       const c = AG.classeStatus(s);
       if (c === "st-completa") contagem.completa++;
       else if (c === "st-enviada") contagem.enviada++;
+      else if (c === "st-pronta") contagem.pronta++;
       else if (c === "st-andamento") contagem.andamento++;
       else {
         contagem.resto++;
@@ -118,6 +119,7 @@
     const partes = [
       { chave: "completa", nome: "Completa", n: contagem.completa },
       { chave: "enviada", nome: "Enviada, falta algo", n: contagem.enviada },
+      { chave: "pronta", nome: "Pronta no Common App, falta enviar", n: contagem.pronta },
       { chave: "andamento", nome: "Em andamento", n: contagem.andamento },
     ];
     const barra = el("div", {
@@ -178,9 +180,9 @@
     return el("div", { class: "quadro quadro-alerta", role: "note" },
       el("h2", { class: "quadro-titulo" }, "CSS Profile fora do ar"),
       el("p", { class: "quadro-texto" },
-        "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Até a última notícia que achei (início de dezembro) não havia data de volta, e o College Board pediu às faculdades flexibilidade nos prazos."),
+        "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Segundo a Reed (e-mail de 8/dez), o College Board espera que ele volte até o fim de dezembro."),
       el("p", { class: "quadro-texto" },
-        "Envie as aplicações no prazo mesmo assim e mande e-mail ao financial aid de cada faculdade que exige CSS, perguntando se podem receber depois ou aceitar o ISFAA."),
+        "O que as faculdades responderam: Reed e Brandeis aceitam o ISFAA no lugar do CSS. A Union não aceita CSS de internacional (só a Certification of Finances dela). A Williams não quer nada de bolsa agora. A Trinity só aceita o CSS e a Rochester pediu o CSS (não falou de ISFAA); nas duas o atraso não é penalizado: mande assim que voltar. Ainda sem resposta: Grinnell (ED II), Case Western e Richmond."),
       el("p", { class: "quadro-links" },
         el("a", { href: "https://cssprofile.collegeboard.org", target: "_blank", rel: "noopener" }, "Ver se o CSS voltou"),
         el("a", { href: "https://money.com/college-board-hack-css-profile/", target: "_blank", rel: "noopener" }, "Notícia sobre o ataque (Money)"))
@@ -243,12 +245,24 @@
     );
   }
 
+  // Tarefas que a Ana Paula pediu (só aparece se tiver alguma aberta, ou para ela)
+  function tarefasPedidas() {
+    const quem = AG.nuvem.usuario();
+    const ehMae = quem && !quem.aprova;
+    const abertas = AG.tarefasPedidas.pendentes();
+    if (!abertas.length && !ehMae) return null;
+    return el("div", { class: "quadro quadro-tarefas" },
+      el("h2", { class: "quadro-titulo" }, ehMae ? "Tarefas para o Gustavo" : "Tarefas que pediram para você"),
+      AG.listaTarefasPedidas(abertas.slice(0, 6), { vazio: "Nenhuma tarefa aberta." }),
+      el("a", { class: "botao-texto", href: "#/tarefas" }, ehMae ? "Pedir uma tarefa →" : (abertas.length > 6 ? "Ver todas (" + abertas.length + ") →" : "Ver todas →")));
+  }
+
   AG.telas.painel = function (alvo) {
     alvo.appendChild(painelDeEmbarque());
     const est = estrategia();
     if (est) alvo.appendChild(est);
     alvo.appendChild(el("div", { class: "grade-quadros" },
-      el("div", { class: "coluna-quadros" }, resumoDas20(), alertaCSS(), tarefas()),
+      el("div", { class: "coluna-quadros" }, resumoDas20(), alertaCSS(), tarefasPedidas(), tarefas()),
       el("div", { class: "coluna-quadros" }, resumoIngles())
     ));
   };

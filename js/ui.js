@@ -66,6 +66,37 @@
     return el("span", { class: "prazo-chip " + urg }, AG.data.faltam(iso));
   };
 
+  // Botão "Mudar data": abre um campo de data e chama salvar(novaData)
+  AG.mudarData = function (atual, rotulo, salvar) {
+    const campo = el("input", { type: "date", class: "campo-texto campo-data", value: atual || "", "aria-label": "Nova data: " + rotulo });
+    const botao = el("button", { type: "button", class: "botao-texto", "aria-label": "Mudar data: " + rotulo,
+      onclick: function () { botao.hidden = true; form.hidden = false; campo.focus(); } }, "Mudar data");
+    const form = el("form", { class: "mudar-data-form" },
+      campo,
+      el("button", { type: "submit", class: "botao" }, "Salvar"),
+      el("button", { type: "button", class: "botao-texto", onclick: function () { form.hidden = true; botao.hidden = false; } }, "Cancelar"));
+    form.hidden = true;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!campo.value) { campo.focus(); return; }
+      salvar(campo.value);
+      AG.aviso("Data alterada.");
+      AG.redesenhar();
+    });
+    return el("span", { class: "mudar-data" }, botao, form);
+  };
+
+  // Mudar a data de um prazo (guarda em "ajustesPrazo"; a original continua no arquivo)
+  AG.mudarDataPrazo = function (ev) {
+    return AG.mudarData(ev.data, ev.texto, function (nova) {
+      const aj = Object.assign({}, AG.salvo.ler("ajustesPrazo", ev.id, null), { data: nova, aprox: false });
+      const original = ev.original || ev;
+      if (nova === original.data) { delete aj.data; delete aj.aprox; }
+      AG.salvo.escrever("ajustesPrazo", ev.id, Object.keys(aj).length ? aj : null);
+      AG.remontarModelo();
+    });
+  };
+
   // Caixinha que lembra se foi marcada
   AG.caixa = function (grupo, id, texto, detalhe, aoMudar) {
     const marcado = !!AG.salvo.ler(grupo, id, false);
@@ -100,7 +131,7 @@
     area.value = AG.salvo.ler(grupo, id, "");
     const salvar = AG.depois(function () {
       const ok = AG.salvo.escrever(grupo, id, area.value.trim() ? area.value : null);
-      estado.textContent = ok ? "Salvo neste navegador" : "Não consegui salvar (o navegador bloqueou)";
+      estado.textContent = ok ? "Salvo " + AG.ondeSalva() : "Não consegui salvar (o navegador bloqueou)";
     }, 500);
     area.addEventListener("input", function () {
       estado.textContent = "Salvando…";

@@ -8,8 +8,14 @@
 //   • documentos específicos de cada faculdade ("enviar" vira caixinha;
 //     "info" é só para saber, sem caixinha)
 //   • links oficiais
-// Pesquisa: 29/nov/2026 (planilha) e 7/dez/2026 (inglês e prazos).
+// Pesquisa: 29/nov/2026 (planilha), 7/dez/2026 (inglês e prazos) e
+// 8–9/dez/2026 (respostas das faculdades por e-mail sobre o CSS fora do ar).
 // Sempre confirme no site oficial antes de enviar.
+// "planilha" corrige o que vem da planilha (Resumo, "O que falta", "O que
+// fazer"), ex.: { bolsaForm, bolsaPrazoTexto, dependeCSS, anotacao, oQueFazer, taxa }.
+// Quando "bolsaForm" é corrigido, o "enviar" daqui é a regra para a bolsa.
+// Os prazos e os itens de "enviar" são guardados pela posição na lista:
+// para não bagunçar o que já foi marcado, adicione itens novos no FIM.
 //
 // Tipos de prazo: 'aplicacao', 'bolsa', 'ingles', 'portfolio',
 //                 'resultado', 'decisao', 'tarefa'
@@ -17,7 +23,7 @@
 // =====================================================================
 
 window.CURADORIA = {
-  atualizadoEm: "2026-12-07",
+  atualizadoEm: "2026-12-09",
 
   // Sua nota atual no Duolingo English Test (DET). Mude quando refizer.
   seuDuolingo: 105,
@@ -70,7 +76,10 @@ window.CURADORIA = {
         "Early Decision Agreement assinado (você, seus pais e o counselor), no Common App",
         "CSS Profile (US$ 25, a Grinnell não dá isenção; código 6252)",
       ],
-      info: ["Aplicação grátis (não tem taxa)."],
+      info: [
+        "Aplicação grátis (não tem taxa).",
+        "E-mail sobre o CSS fora do ar enviado em 8/dez para askgrin@grinnell.edu: ainda sem resposta. É o ED II, então é prioridade cobrar.",
+      ],
       aviso: "É o seu Early Decision: se for aceito com bolsa suficiente, você é obrigado a ir e retira as outras aplicações.",
       links: [
         { texto: "Perguntas de internacionais", url: "https://www.grinnell.edu/admission/apply/international/faq" },
@@ -84,6 +93,7 @@ window.CURADORIA = {
       prazos: [
         { data: "2027-01-15", tipo: "aplicacao", texto: "Regular Decision: enviar a aplicação" },
         { data: "2027-01-15", tipo: "bolsa", texto: "International Aid Form (grátis, no portal) ou CSS" },
+        { data: "2027-01-01", tipo: "aplicacao", texto: "Enviar até aqui para usar a isenção da taxa" },
       ],
       ingles: {
         regra: "obrigatorio",
@@ -95,7 +105,13 @@ window.CURADORIA = {
       enviar: [
         "Carta do counselor + 1 carta acadêmica (de professor)",
         "International Aid Form (grátis, pelo portal) ou CSS Profile",
+        "No Common App, na seção de fee waiver da F&M, escolher “F&M Fee Waiver” e enviar até 1/jan",
       ],
+      info: ["E-mail de 9/dez: a isenção da taxa de aplicação foi estendida até 1/jan/2027."],
+      planilha: {
+        taxa: "Isenção estendida até 1/jan/2027: no Common App, escolher “F&M Fee Waiver” e enviar até 1/jan",
+        oQueFazer: "Enviar até 1/jan para usar a isenção da taxa (escolher “F&M Fee Waiver” no Common App)",
+      },
       links: [
         { texto: "Checklist do internacional", url: "https://fandm.edu/apply/international-first-year-application-checklist.html" },
       ],
@@ -181,7 +197,7 @@ window.CURADORIA = {
       curto: "Rochester",
       aeroporto: "ROC",
       prazos: [
-        { data: "2027-01-04", tipo: "bolsa", texto: "CSS Profile (código 2928)" },
+        { data: "2027-01-04", tipo: "bolsa", texto: "CSS Profile (código 2928): mandar quando o College Board avisar que voltou; atraso não penaliza" },
         { data: "2027-02-15", tipo: "portfolio", texto: "Portfólio de música (confirmar a data)" },
       ],
       ingles: {
@@ -192,9 +208,18 @@ window.CURADORIA = {
         fonte: "https://admissions.rochester.edu/applying/international-students/",
       },
       enviar: [
-        "CSS Profile (código 2928): quem não pede bolsa manda o IFSF",
+        "CSS Profile (quando voltar; atraso não penaliza)",
         "Portfólio de música (confirmar o prazo)",
       ],
+      info: [
+        "E-mail de 30/nov (admit@admissions.rochester.edu): o CSS fora do ar não prejudica a decisão de admissão, a ajuda financeira nem o prazo de bolsa prioritária de 1/dez, inclusive a indicação Handler.",
+        "Como a aplicação foi enviada antes de 1/dez, o CSS atrasado não é penalizado. A resposta não falou nada sobre ISFAA.",
+      ],
+      planilha: {
+        bolsaPrazoTexto: "Quando o College Board avisar que o CSS voltou (atraso não penaliza)",
+        anotacao: "CSS quando voltar (atraso não penaliza) • portfólio de música até 15/fev (confirmar)",
+        oQueFazer: "ENVIADA • CSS quando o College Board avisar que voltou (atraso não penaliza) • portfólio de música até 15/fev (confirmar)",
+      },
       aviso: "Para internacional, precisar de bolsa pesa na admissão (muito seletivo).",
       links: [
         { texto: "Internacionais", url: "https://admissions.rochester.edu/applying/international-students/" },
@@ -233,9 +258,9 @@ window.CURADORIA = {
       aeroporto: "BOS",
       prazos: [
         { data: "2027-01-02", tipo: "aplicacao", texto: "Regular Decision: a página oficial de prazos diz 2/jan (mande até 1/jan)" },
-        { data: "2027-01-02", tipo: "bolsa", texto: "CSS Profile + Certification of Finances (portal DEISconnect)" },
+        { data: "2027-01-02", tipo: "bolsa", texto: "ISFAA (no lugar do CSS) + Certification of Finances (portal DEISconnect)" },
       ],
-      correcao: "A planilha dizia “~15/jan (confirmar)”. A página oficial de prazos da Brandeis mostra 2/jan para o Regular Decision; outras páginas antigas dizem 1/jan ou 15/jan. Mande até 1/jan para não arriscar.",
+      correcao: "A planilha dizia “~15/jan (confirmar)”. A página oficial de prazos da Brandeis mostra 2/jan para o Regular Decision; outras páginas antigas dizem 1/jan ou 15/jan. Mande até 1/jan para não arriscar. Bolsa: o site dizia CSS Profile; no e-mail de 8/dez (sfs@brandeis.edu) a Brandeis disse que, se você não puder pagar a taxa do CSS, pode mandar o ISFAA no lugar (o PDF “27-28 ISFAA.pdf” veio anexo).",
       ingles: {
         regra: "obrigatorio",
         det: null,
@@ -244,11 +269,17 @@ window.CURADORIA = {
         fonte: "https://www.brandeis.edu/admissions/apply/international.html",
       },
       enviar: [
-        "CSS Profile",
+        "ISFAA (no lugar do CSS; PDF recebido por e-mail em 8/dez)",
         "Certification of Finances no portal DEISconnect + documento do banco",
       ],
+      planilha: {
+        bolsaForm: "ISFAA no lugar do CSS (PDF recebido por e-mail em 8/dez) + Certification of Finances",
+        dependeCSS: "Não: aceita o ISFAA no lugar do CSS",
+        anotacao: "ISFAA no lugar do CSS (PDF recebido por e-mail em 8/dez)",
+      },
       links: [
         { texto: "Prazos", url: "https://www.brandeis.edu/admissions/apply/dates.html" },
+        { texto: "Bolsa: prazos e documentos", url: "https://www.brandeis.edu/student-financial-services/financial-aid/filing.html" },
         { texto: "Internacionais", url: "https://www.brandeis.edu/admissions/apply/international.html" },
       ],
     },
@@ -259,9 +290,10 @@ window.CURADORIA = {
       aeroporto: "ALB",
       prazos: [
         { data: "2027-01-15", tipo: "aplicacao", texto: "Regular Decision: enviar a aplicação" },
-        { data: "2027-01-15", tipo: "bolsa", texto: "CSS Profile (código 2920) + Certification of Finances" },
+        { data: "2027-01-15", tipo: "bolsa", texto: "Certification of Finances da Union (grátis, pelo portal, depois de aplicar)" },
         { data: "2027-02-15", tipo: "decisao", texto: "Se a Grinnell negar: mudar a Union para ED II (e-mail + acordo de ED)" },
       ],
+      correcao: "O site dizia CSS Profile (código 2920) + Certification of Finances mandada por e-mail junto com a aplicação. No e-mail de 8/dez (finaid@union.edu) a Union disse que NÃO pede e NÃO aceita o CSS Profile de internacionais: só a Certification of Finances da Union, que é grátis e vai pelo portal do candidato depois de aplicar.",
       ingles: {
         regra: "obrigatorio",
         det: 125,
@@ -270,12 +302,23 @@ window.CURADORIA = {
         fonte: "https://union.edu/admissions/apply/international",
       },
       enviar: [
-        "CSS Profile (código 2920)",
-        "Certification of Finances (obrigatória para todo internacional)",
+        "Certification of Finances da Union (grátis, pelo portal)",
       ],
-      aviso: "A Union tem bolsas de mérito para internacionais, além da bolsa por necessidade.",
+      info: [
+        "No formulário: seus dados e os dos pais (profissão, cargo e salário anual) e quanto a família consegue pagar em cada um dos 4 anos, tudo em dólar.",
+        "Assinaturas: a sua e a de um dos pais ou responsável.",
+        "Extrato bancário não é obrigatório (a Union só pede se entrar em contato). Dúvidas: admissions@union.edu",
+      ],
+      planilha: {
+        bolsaForm: "Só a Certification of Finances da Union (grátis, pelo portal, depois de aplicar). NÃO pede nem aceita o CSS",
+        bolsaPrazoTexto: "Pelo portal do candidato, depois de aplicar",
+        dependeCSS: "Não: a Union não pede nem aceita o CSS de internacional",
+        anotacao: "Certification of Finances da Union (grátis, pelo portal) • pode virar ED II até 15/fev se a Grinnell negar",
+      },
+      aviso: "A Union tem bolsas de mérito para internacionais, além da bolsa por necessidade. No Certification of Finances, o valor anual deve ser o que a família realmente consegue pagar. Seguro-saúde, livros e viagens ficam fora desse valor.",
       links: [
         { texto: "Internacionais", url: "https://union.edu/admissions/apply/international" },
+        { texto: "Certification of Finances (PDF)", url: "https://www.union.edu/sites/default/files/admissions/202607/union-certification-finances0.pdf" },
       ],
     },
     {
@@ -285,8 +328,9 @@ window.CURADORIA = {
       aeroporto: "PDX",
       prazos: [
         { data: "2027-01-15", tipo: "aplicacao", texto: "Regular Decision: enviar a aplicação" },
-        { data: "2027-01-15", tipo: "bolsa", texto: "CSS Profile (código 4654) + International Certification of Finances" },
+        { data: "2027-01-15", tipo: "bolsa", texto: "ISFAA da Reed pelo portal (no lugar do CSS)" },
       ],
+      correcao: "O site dizia CSS Profile (código 4654). No e-mail de 8/dez (financial.aid@reed.edu) a Reed disse que aceita o ISFAA no lugar do CSS se a taxa do CSS pesar, e avalia do mesmo jeito. O prazo continua 15/jan/2027.",
       ingles: {
         regra: "incentivado",
         det: 145,
@@ -295,10 +339,22 @@ window.CURADORIA = {
         fonte: "https://www.reed.edu/apply/guide-to-applying/international/",
       },
       enviar: [
-        "CSS Profile (código 4654)",
-        "International Certification of Finances",
+        "ISFAA da Reed pelo portal (no lugar do CSS)",
         "Entrevista opcional (eles valorizam)",
       ],
+      planilha: {
+        bolsaForm: "ISFAA da Reed pelo portal (no lugar do CSS; avaliam do mesmo jeito)",
+        bolsaPrazoTexto: "15/jan/2027 (se o ISFAA aparecer no portal um dia depois da aplicação, não é atraso)",
+        dependeCSS: "Não: aceita o ISFAA da Reed no lugar do CSS",
+        anotacao: "ISFAA da Reed pelo portal (no lugar do CSS) até 15/jan",
+      },
+      info: [
+        "Se o ISFAA aparecer no portal um dia depois de enviar a aplicação, não conta como atraso.",
+        "Leva de 4 a 5 dias úteis para o checklist mostrar o ISFAA como recebido e o CSS como dispensado.",
+        "Agora não precisa mandar imposto de renda nem comprovante de renda.",
+        "O College Board espera que o CSS volte até o fim de dezembro (segundo a Reed, 8/dez).",
+      ],
+      aviso: "O ISFAA tem que ser a versão da Reed, enviada pelo portal do candidato: um PDF mandado por e-mail NÃO conta. Ele não pode ser editado depois de enviado, então confira tudo antes.",
       links: [
         { texto: "Internacionais", url: "https://www.reed.edu/apply/guide-to-applying/international/" },
       ],
@@ -333,23 +389,26 @@ window.CURADORIA = {
       curto: "W&L",
       aeroporto: "ROA",
       prazos: [
-        { data: "2027-02-01", tipo: "ingles", texto: "Duolingo + 2ª carta de professor + portfólio" },
+        { data: "2026-12-15", tipo: "aplicacao", texto: "Prova de inglês (Duolingo) para a Johnson" },
         { data: "2027-02-15", tipo: "bolsa", texto: "CSS (com waiver) + International Grant Supplement" },
       ],
+      correcao: "O site dizia que faltavam Duolingo, 2ª carta de professor e portfólio até 1/fev. O e-mail de 7/dez “W&L Johnson Application: Missing Materials” diz que falta SÓ a prova de inglês (Duolingo), com prazo de 15/dez/2026, para completar a aplicação e a candidatura à bolsa Johnson. URGENTE.",
       ingles: {
         regra: "obrigatorio",
         det: 130,
         comoLer: "típico dos aprovados",
-        texto: "Quem é aprovado costuma ter Duolingo 130, IELTS 7 ou TOEFL 100 (olham no contexto). Também aceitam entrevista InitialView. Para o Regular Decision, o inglês vai até 1/fev.",
+        texto: "Quem é aprovado costuma ter Duolingo 130, IELTS 7 ou TOEFL 100 (olham no contexto). Também aceitam entrevista InitialView. Para a Johnson, o Duolingo tem que chegar até 15/dez/2026 (e-mail de 7/dez).",
         fonte: "https://www.wlu.edu/admissions/apply/for-international-applicants/english-proficiency-policy",
       },
       enviar: [
-        "Duolingo (ou entrevista InitialView) até 1/fev",
-        "2ª carta de professor até 1/fev",
-        "Portfólio até 1/fev",
+        "Duolingo até 15/dez/2026 (é o único material que falta para a Johnson)",
         "CSS Profile (eles dão waiver) + International Grant Supplement até 15/fev",
       ],
-      aviso: "Já enviada. A Johnson Scholarship aparece como recebida no portal.",
+      aviso: "URGENTE: falta só o Duolingo, até 15/dez/2026. A aplicação já foi enviada e a Johnson Scholarship aparece como recebida no portal.",
+      planilha: {
+        anotacao: "URGENTE: Duolingo até 15/dez (único material que falta) • CSS + International Grant Supplement até 15/fev",
+        oQueFazer: "ENVIADA (Johnson recebida) • Duolingo até 15/dez (único que falta) • CSS + International Grant Supplement até 15/fev",
+      },
       links: [
         { texto: "Política de inglês", url: "https://www.wlu.edu/admissions/apply/for-international-applicants/english-proficiency-policy" },
       ],
@@ -425,7 +484,10 @@ window.CURADORIA = {
       enviar: [
         "CSS Profile",
       ],
-      info: ["Bolsas de mérito: todo internacional é considerado automaticamente."],
+      info: [
+        "Bolsas de mérito: todo internacional é considerado automaticamente.",
+        "E-mail sobre o CSS fora do ar enviado em 8/dez para financialaid@case.edu: ainda sem resposta.",
+      ],
       links: [
         { texto: "Internacionais", url: "https://case.edu/admission/apply/international-applicants" },
         { texto: "Prazos", url: "https://case.edu/admission/apply" },
@@ -450,7 +512,10 @@ window.CURADORIA = {
         "CSS Profile (código 5569): peça a isenção no Spider Portal",
         "Certification of Financial Responsibility",
       ],
-      info: ["O seguro-saúde da universidade é obrigatório para internacional."],
+      info: [
+        "O seguro-saúde da universidade é obrigatório para internacional.",
+        "E-mail sobre o CSS fora do ar enviado em 8/dez para intladm@richmond.edu (e antes para admission@richmond.edu): ainda sem resposta.",
+      ],
       aviso: "Já enviada. A taxa de aplicação é dispensada para internacionais.",
       links: [
         { texto: "Internacionais", url: "https://admission.richmond.edu/process/international/" },
@@ -463,11 +528,10 @@ window.CURADORIA = {
       curto: "Williams",
       aeroporto: "ALB",
       prazos: [
-        { data: "2027-01-04", tipo: "aplicacao", texto: "Regular Decision: aplicação E bolsa vencem no mesmo dia" },
-        { data: "2027-01-04", tipo: "bolsa", texto: "CSS Profile (eles dão waiver da taxa)" },
+        { data: "2027-01-04", tipo: "aplicacao", texto: "Regular Decision: enviar a aplicação" },
         { data: "2027-01-04", tipo: "portfolio", texto: "Portfólio de música no SlideRoom" },
       ],
-      correcao: "A planilha dizia 5/jan. O site oficial da Williams diz 4/jan para o Regular Decision, e a bolsa vence no mesmo dia.",
+      correcao: "A planilha dizia 5/jan. O site oficial da Williams diz 4/jan para o Regular Decision. Bolsa: o site dizia CSS Profile até 4/jan; no e-mail de 8/dez (admission@williams.edu) a Williams disse que internacionais NÃO devem mandar nenhum formulário ou documento de ajuda financeira agora. Só se for aceito a Williams manda as instruções, junto com a carta de admissão.",
       ingles: {
         regra: "obrigatorio",
         det: 120,
@@ -475,12 +539,15 @@ window.CURADORIA = {
         texto: "Pedem inglês de alto nível. Dá para autodeclarar a nota na aplicação ou mandar print para admission@williams.edu. Sites de agências citam Duolingo ~120 como competitivo.",
         fonte: "https://www.williams.edu/admission-aid/apply/international/",
       },
-      enviar: [
-        "Marcar “Yes” em “Do you intend to apply for financial aid?” na aplicação",
-        "CSS Profile (com waiver da taxa)",
-        "Portfólio de música no SlideRoom",
-      ],
+      enviar: [],
+      aviso: "Nada de bolsa agora; instruções só se for admitido.",
+      planilha: {
+        bolsaForm: "Nenhum agora: a Williams manda as instruções junto com a carta de admissão, só se você for aceito",
+        bolsaPrazoTexto: "Nada agora (só se for admitido)",
+        dependeCSS: "Não: internacional não manda nada de bolsa agora",
+      },
       links: [
+        { texto: "Bolsa para internacional", url: "https://www.williams.edu/admission-aid/financial-aid/international/" },
         { texto: "Prazos", url: "https://www.williams.edu/admission-aid/apply/deadlines/" },
         { texto: "Internacionais", url: "https://www.williams.edu/admission-aid/apply/international/" },
       ],
@@ -492,7 +559,7 @@ window.CURADORIA = {
       aeroporto: "BDL",
       prazos: [
         { data: "2027-01-15", tipo: "aplicacao", texto: "Regular Decision + nota de inglês (ou pedido de dispensa)" },
-        { data: "2027-01-15", tipo: "bolsa", texto: "CSS Profile" },
+        { data: "2027-01-15", tipo: "bolsa", texto: "CSS Profile (não foi estendido, mas atraso não é penalizado: mandar assim que voltar)" },
       ],
       ingles: {
         regra: "obrigatorio",
@@ -502,9 +569,14 @@ window.CURADORIA = {
         fonte: "https://www.trincoll.edu",
       },
       enviar: [
-        "CSS Profile (confirmar se aceitam outro formulário)",
+        "CSS Profile (obrigatório, sem alternativa; mandar assim que voltar, atraso não é penalizado)",
         "Entrevista (a Trinity recomenda muito)",
       ],
+      info: ["Confirmado por e-mail em 8/dez (financialaidoffice@trincoll.edu): NÃO aceitam o ISFAA nem outro formulário alternativo, só o CSS Profile."],
+      planilha: {
+        bolsaForm: "CSS Profile (obrigatório, sem alternativa: não aceitam ISFAA)",
+        bolsaPrazoTexto: "15/jan (não foi estendido, mas o atraso não é penalizado: mandar assim que o CSS voltar)",
+      },
       links: [
         { texto: "Site", url: "https://www.trincoll.edu" },
       ],
@@ -718,7 +790,7 @@ window.CURADORIA = {
   // Prazos que não são de uma faculdade só
   eventosGerais: [
     {
-      data: "2026-12-26",
+      data: "2026-12-11",
       tipo: "tarefa",
       texto: "Refazer o Duolingo (meta 120–130) a tempo dos prazos de janeiro",
       detalhe: "Seu 105 está abaixo do que Soka, Case Western, Kenyon, Union, Trinity, W&L e Richmond esperam. O resultado sai em uns 2 dias.",
@@ -727,7 +799,7 @@ window.CURADORIA = {
       data: "2026-12-11",
       tipo: "tarefa",
       texto: "Mandar e-mail às faculdades que exigem CSS perguntando o que fazer com o CSS fora do ar",
-      detalhe: "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Até a última notícia que achei (início de dezembro) não havia data de volta.",
+      detalhe: "O College Board tirou o CSS Profile do ar em 27/nov depois de um ataque. Segundo a Reed (8/dez), o College Board espera que ele volte até o fim de dezembro. E-mails enviados em 8/dez: já responderam Reed, Brandeis, Union, Trinity, Williams e Rochester (veja a página de cada uma). Ainda faltam Grinnell (ED II, prioridade), Case Western e Richmond.",
     },
   ],
 

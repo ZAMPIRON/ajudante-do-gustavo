@@ -77,7 +77,6 @@ window.DOCUMENTOS = [
       { id: "carta-carlos", texto: "Prof. Carlos Ribeiro (tecnologia) enviou no Common App" },
       { id: "carta-fisica", texto: "Professora de Física: mandar o resumo do ensino médio que ela pediu" },
       { id: "carta-musica", texto: "Professora de música enviou como “Other recommender”" },
-      { id: "carta-wlu", texto: "2ª carta de professor para a W&L (até 1/fev)" },
     ],
   },
   {
