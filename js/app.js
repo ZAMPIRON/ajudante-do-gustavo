@@ -20,6 +20,7 @@
     ] },
     { grupo: "Candidatura", itens: [
       { rota: "universidades", texto: "Universidades" },
+      { rota: "mapa", texto: "Mapa" },
       { rota: "inscricoes", texto: "Minhas inscrições" },
       { rota: "commonapp", texto: "Meu Common App", contador: contarAlertasCommonApp },
       { rota: "documentos", texto: "Documentos" },
@@ -44,7 +45,7 @@
     painel: "Painel", prazos: "Prazos", universidades: "Universidades", universidade: "Universidade",
     inscricoes: "Minhas inscrições", commonapp: "Meu Common App", documentos: "Documentos", perfil: "Perfil", dinheiro: "Dinheiro e dólar",
     community: "Community colleges", transferencia: "Transferência", anotacoes: "Anotações",
-    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações", tarefas: "Tarefas pedidas",
+    planilhas: "Planilhas originais", fontes: "Fontes", aprovacoes: "Aprovações", tarefas: "Tarefas pedidas", mapa: "Mapa",
   };
 
   function contarPrazosProximos() {

@@ -23,6 +23,17 @@
       })),
       { descricao: "Página oficial (ou a melhor que achei) usada para o requisito de inglês de cada faculdade." }));
 
+    alvo.appendChild(AG.secao("Mapa (posições conferidas em 9/dez/2026)",
+      el("ul", { class: "fontes-lista" },
+        el("li", null, "Faculdades: ", el("a", { href: "https://www.wikidata.org", target: "_blank", rel: "noopener" }, "Wikidata"),
+          " (coordenadas de cada faculdade), conferido com o artigo da Wikipédia em inglês de cada uma. As duas fontes diferem no máximo ~300 m, sempre dentro do campus. A Reed veio do ",
+          el("a", { href: "https://www.openstreetmap.org", target: "_blank", rel: "noopener" }, "OpenStreetMap"), "."),
+        el("li", null, "Aeroportos: Wikidata, pelo código IATA de cada aeroporto."),
+        el("li", null, "Imagens: satélite e mapa de ruas da Esri (World Imagery e World Street Map). Globo 3D: ",
+          el("a", { href: "https://maplibre.org", target: "_blank", rel: "noopener" }, "MapLibre GL"), " (código aberto)."),
+        el("li", null, "Distâncias: calculadas em linha reta sobre a Terra (fórmula de haversine). De carro ou de avião o caminho é maior.")),
+      { descricao: "As coordenadas ficam em dados/mapa.js." }));
+
     alvo.appendChild(AG.secao("Fontes da planilha (aba 5)", AG.renderAba("5. Fontes")));
   };
 })();

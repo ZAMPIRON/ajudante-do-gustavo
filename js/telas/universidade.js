@@ -153,7 +153,8 @@
         el("h1", { class: "pagina-titulo" }, u.nome),
         el("p", { class: "pagina-sub" }, [u.cidade, u.tipo].filter(Boolean).join(". ")),
         rota ? el("p", { class: "uni-rota" }, el("span", { class: "uni-rota-codigo" }, rota),
-          u.viagem && !/^confirmar/i.test(String(u.viagem)) ? " " + u.viagem : "") : null
+          u.viagem && !/^confirmar/i.test(String(u.viagem)) ? " " + u.viagem : "") : null,
+        AG.temNoMapa && AG.temNoMapa(u.id) ? el("p", { class: "uni-mapa-link" }, el("a", { href: "#/mapa/" + u.id }, "Ver no mapa 3D")) : null
       ),
       el("div", { class: "uni-topo-status" },
         el("label", { class: "rotulo-campo" }, "Status da inscrição"),
