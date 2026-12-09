@@ -8,6 +8,10 @@
 //     diferença máxima de ~300 m (sempre dentro do campus). A Reed vem do
 //     OpenStreetMap, porque as outras fontes só davam 2 casas decimais.
 //   • Aeroportos: Wikidata, pelo código IATA (P238).
+//   • Community colleges: Wikidata conferido com a Wikipédia. Jamestown,
+//     Herkimer, Houston e Austin vêm do OpenStreetMap (na Wikipédia a
+//     Jamestown apontava para o campus de Olean e a Herkimer ficava ~1 km
+//     fora; Houston e Austin têm vários campi: usei o principal).
 // Para uma faculdade nova: copie a linha de uma parecida, troque o id
 // (o mesmo de dados/curadoria.js) e as coordenadas. Dica: no Google Maps,
 // clique com o botão direito no campus e copie os dois números.
@@ -54,6 +58,27 @@ window.MAPA = {
     stolaf:     { lat: 44.45944, lng: -93.18056, cidade: "Northfield, Minnesota" },
   },
 
+  // Plano C (aba 8 da planilha). "planilha" é o nome igual ao da aba 8,
+  // para o mapa achar nota, custo e viagem. "aeroportos": o primeiro é o
+  // principal (a linha do mapa vai até ele); os outros são alternativas.
+  community: {
+    jamestown:      { planilha: "Jamestown Community College (SUNY)", curto: "Jamestown", lat: 42.11445, lng: -79.22002, cidade: "Jamestown, Nova York", aeroportos: ["BUF", "ERI"] },
+    foothill:       { planilha: "Foothill College", curto: "Foothill", lat: 37.36130, lng: -122.12890, cidade: "Los Altos Hills, Califórnia", aeroportos: ["SJC", "SFO"] },
+    hutchinson:     { planilha: "Hutchinson Community College", curto: "Hutchinson", lat: 38.06750, lng: -97.92090, cidade: "Hutchinson, Kansas", aeroportos: ["ICT"] },
+    deanza:         { planilha: "De Anza College", curto: "De Anza", lat: 37.31917, lng: -122.04528, cidade: "Cupertino, Califórnia", aeroportos: ["SJC", "SFO"] },
+    butler:         { planilha: "Butler Community College", curto: "Butler", lat: 37.80668, lng: -96.88298, cidade: "El Dorado, Kansas", aeroportos: ["ICT"], campus: "Campus principal em El Dorado (também tem campus em Andover)" },
+    cowley:         { planilha: "Cowley College", curto: "Cowley", lat: 37.06083, lng: -97.04250, cidade: "Arkansas City, Kansas", aeroportos: ["ICT"] },
+    seward:         { planilha: "Seward County Community College", curto: "Seward", lat: 37.05972, lng: -100.91806, cidade: "Liberal, Kansas", aeroportos: ["GCK", "AMA"] },
+    herkimer:       { planilha: "Herkimer County Community College (SUNY)", curto: "Herkimer", lat: 43.03356, lng: -75.00759, cidade: "Herkimer, Nova York", aeroportos: ["SYR", "ALB"] },
+    houston:        { planilha: "Houston Community College (agora Houston City College)", curto: "Houston CC", lat: 29.73693, lng: -95.37603, cidade: "Houston, Texas", aeroportos: ["IAH"], campus: "Central Campus (tem vários campi pela cidade)" },
+    pratt:          { planilha: "Pratt Community College", curto: "Pratt", lat: 37.65444, lng: -98.71444, cidade: "Pratt, Kansas", aeroportos: ["ICT"] },
+    austin:         { planilha: "Austin Community College", curto: "Austin CC", lat: 30.32711, lng: -97.71318, cidade: "Austin, Texas", aeroportos: ["AUS"], campus: "Highland Campus, a sede (tem vários campi pela cidade)" },
+    gardencity:     { planilha: "Garden City Community College", curto: "Garden City", lat: 37.97167, lng: -100.84944, cidade: "Garden City, Kansas", aeroportos: ["GCK"] },
+    northwest:      { planilha: "Northwest College", curto: "Northwest", lat: 44.76028, lng: -108.76250, cidade: "Powell, Wyoming", aeroportos: ["COD", "BIL"] },
+    broward:        { planilha: "Broward College", curto: "Broward", lat: 26.08028, lng: -80.23444, cidade: "Davie, Flórida", aeroportos: ["FLL", "MIA"], campus: "Central Campus em Davie (tem vários campi)" },
+    centralwyoming: { planilha: "Central Wyoming College", curto: "Central Wyoming", lat: 43.03056, lng: -108.42750, cidade: "Riverton, Wyoming", aeroportos: ["RIW", "CPR"] },
+  },
+
   aeroportos: {
     GRU: { lat: -23.43556, lng: -46.47306, nome: "Aeroporto Internacional de Guarulhos", cidade: "Guarulhos, São Paulo" },
     SNA: { lat: 33.67556,  lng: -117.86833, nome: "John Wayne Airport", cidade: "Santa Ana, Califórnia" },
@@ -78,5 +103,20 @@ window.MAPA = {
     JFK: { lat: 40.64000,  lng: -73.78000, nome: "John F. Kennedy International Airport", cidade: "Nova York, Nova York" },
     SYR: { lat: 43.11111,  lng: -76.10639, nome: "Syracuse Hancock International Airport", cidade: "Syracuse, Nova York" },
     CAK: { lat: 40.91611,  lng: -81.44222, nome: "Akron-Canton Airport", cidade: "North Canton, Ohio" },
+    // Aeroportos das community colleges
+    BUF: { lat: 42.94056,  lng: -78.73222, nome: "Buffalo Niagara International Airport", cidade: "Buffalo, Nova York" },
+    ERI: { lat: 42.08500,  lng: -80.18080, nome: "Erie International Airport", cidade: "Erie, Pensilvânia" },
+    SJC: { lat: 37.36278,  lng: -121.92917, nome: "San José Mineta International Airport", cidade: "San José, Califórnia" },
+    SFO: { lat: 37.61889,  lng: -122.37500, nome: "San Francisco International Airport", cidade: "San Francisco, Califórnia" },
+    ICT: { lat: 37.64994,  lng: -97.43306, nome: "Wichita Dwight D. Eisenhower National Airport", cidade: "Wichita, Kansas" },
+    GCK: { lat: 37.92750,  lng: -100.72444, nome: "Garden City Regional Airport", cidade: "Garden City, Kansas" },
+    AMA: { lat: 35.21944,  lng: -101.70583, nome: "Rick Husband Amarillo International Airport", cidade: "Amarillo, Texas" },
+    IAH: { lat: 29.98444,  lng: -95.34139, nome: "George Bush Intercontinental Airport", cidade: "Houston, Texas" },
+    AUS: { lat: 30.19444,  lng: -97.67000, nome: "Austin-Bergstrom International Airport", cidade: "Austin, Texas" },
+    COD: { lat: 44.52019,  lng: -109.02381, nome: "Yellowstone Regional Airport", cidade: "Cody, Wyoming" },
+    BIL: { lat: 45.80778,  lng: -108.54278, nome: "Billings Logan International Airport", cidade: "Billings, Montana" },
+    MIA: { lat: 25.79333,  lng: -80.29056, nome: "Miami International Airport", cidade: "Miami, Flórida" },
+    RIW: { lat: 43.06417,  lng: -108.45972, nome: "Riverton Regional Airport", cidade: "Riverton, Wyoming" },
+    CPR: { lat: 42.90806,  lng: -106.46444, nome: "Casper–Natrona County International Airport", cidade: "Casper, Wyoming" },
   },
 };

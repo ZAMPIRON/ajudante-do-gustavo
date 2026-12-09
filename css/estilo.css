@@ -931,11 +931,12 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 .leg-pin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; flex: none; }
 .leg-common { background: var(--passaporte); }
 .leg-reserva { background: #7b889c; }
+.leg-cc { background: #7d4cc2; border-radius: 3px; }
 .leg-aero { font-size: 12px; width: 16px; text-align: center; color: var(--ambar); }
 .leg-linha { width: 16px; border-top: 2px dashed #ffffffcc; flex: none; }
 
 /* Pinos das faculdades (o elemento tem tamanho zero: fica no ponto exato) */
-.mapa-pin { width: 0; height: 0; }
+.mapa-pin { width: 0; height: 0; z-index: 2; } /* faculdade por cima da etiqueta do aeroporto */
 .mapa-pin-ponto {
   position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
   width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
@@ -945,6 +946,9 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 .pin-reserva .mapa-pin-ponto { background: #7b889c; }
 .z-medio .mapa-pin-ponto { width: 24px; height: 24px; font-size: 14px; }
 .z-medio .pin-reserva .mapa-pin-ponto { width: 18px; height: 18px; font-size: 11px; }
+/* Community colleges (Plano C): roxo e quadradinho, para não confundir com as faculdades */
+.pin-cc .mapa-pin-ponto { background: #7d4cc2; border-radius: 4px; }
+.z-medio .pin-cc .mapa-pin-ponto { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
 .mapa-pin-nome {
   position: absolute; left: 16px; top: 0; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
   font-family: var(--placa); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; color: #fff;
@@ -962,7 +966,8 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 .mapa-pin.selecionado .mapa-pin-nome { left: 22px; background: var(--ambar); color: var(--flap); }
 
 /* Aeroportos */
-.mapa-aero { width: 0; height: 0; }
+.mapa-aero { width: 0; height: 0; z-index: 1; }
+.mapa-aero.selecionado { z-index: 3; }
 .mapa-aero-ponto {
   position: absolute; left: 0; top: 0; width: 7px; height: 7px; transform: translate(-50%, -50%);
   border-radius: 50%; background: var(--ambar); box-shadow: 0 0 0 2px var(--flap);
@@ -1010,6 +1015,8 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
   text-align: left; text-decoration: underline; text-underline-offset: 0.18em;
 }
 .mapa-quem { margin: 0; padding: 0 0 0 18px; }
+.mapa-quem-longo li + li { margin-top: 4px; }
+.mapa-quem-longo .mapa-link { display: block; }
 .mapa-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .mapa-acoes .botao { font-size: 14px; padding: 8px 12px; }
 .mapa-externos { margin: 12px 0 0; font-size: 14px; }
@@ -1039,6 +1046,10 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
   font: 700 14px/1 var(--placa); color: #fff; background: var(--passaporte);
 }
 .mapa-item-num.pin-reserva { background: #7b889c; }
+.mapa-item-num.pin-cc { background: #7d4cc2; border-radius: 7px; }
+.mapa-lista-titulo {
+  margin: 10px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-suave);
+}
 .mapa-item-texto { display: grid; min-width: 0; }
 .mapa-item-texto strong { font-size: 15px; line-height: 1.2; }
 .mapa-item-texto small { font-size: 12.5px; color: var(--tinta-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

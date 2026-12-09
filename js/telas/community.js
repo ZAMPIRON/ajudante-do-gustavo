@@ -94,6 +94,8 @@
         const custo = CC.indices.custo[chave];
         const musica = CC.indices.musica[chave];
         const viagem = CC.indices.viagem[chave];
+        const idMapa = AG.ccNoMapa ? AG.ccNoMapa(nome) : null;
+        if (idMapa) extras.push(el("p", { class: "uni-mapa-link" }, el("a", { href: "#/mapa/cc-" + idMapa }, "Ver no mapa 3D")));
         extras.push(el("h3", { class: "cc-sub" }, "Ficha"), AG.listaCampos(r.cabecalho, l, [0, 1, iFalta]));
         if (custo) extras.push(el("h3", { class: "cc-sub" }, "Custo de vida e aluguel"), AG.listaCampos(CC.custoVida.cabecalho, custo, [0]));
         if (musica) extras.push(el("h3", { class: "cc-sub" }, "Música"), AG.listaCampos(CC.musica.cabecalho, musica, [0]));
