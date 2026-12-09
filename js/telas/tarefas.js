@@ -17,8 +17,8 @@
 
     alvo.appendChild(AG.cabecalhoPagina(ehGustavo ? "Tarefas pedidas" : "Tarefas para o Gustavo",
       ehGustavo
-        ? "O que a Ana Paula pediu para você fazer. Marque quando terminar: ela recebe um aviso."
-        : "Escreva o que o Gustavo precisa fazer. Ele recebe um aviso, e você vê aqui quando ele marcar como feita."));
+        ? "O que a Ana Paula pediu para você fazer. Marque quando terminar ou clique em Responder para mandar uma mensagem: ela recebe um aviso."
+        : "Escreva o que o Gustavo precisa fazer. Ele recebe um aviso, e você vê aqui quando ele marcar como feita ou responder."));
 
     alvo.appendChild(AG.secao(ehGustavo ? "Para fazer" : "Esperando o Gustavo",
       AG.listaTarefasPedidas(pendentes, { vazio: ehGustavo ? "Nada pedido agora." : "Nenhuma tarefa aberta." })));

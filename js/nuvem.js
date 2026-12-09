@@ -25,7 +25,7 @@
   const VERSAO_FIREBASE = "13.4.0";
   const GRUPOS_LOCAIS = ["filtros", "cambio"];
   // Sincronizam, mas não viram pedido de aprovação (têm aviso próprio)
-  const GRUPOS_SEM_APROVACAO = ["tarefasPedidas"];
+  const GRUPOS_SEM_APROVACAO = ["tarefasPedidas", "respostasTarefa"];
   const CHAVE_ULTIMO = "ajudante-do-gustavo:ultimo-login";
 
   const ativa = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId && (CFG.usuarios || []).length);
@@ -318,6 +318,7 @@
           if (!d.grupo || GRUPOS_LOCAIS.indexOf(d.grupo) !== -1) return;
           const novo = ch.type === "removed" ? undefined : deJson(d.valor);
           if (d.grupo === "tarefasPedidas") avisarTarefa(AG.salvo.ler(d.grupo, d.chave, undefined), novo);
+          if (d.grupo === "respostasTarefa") avisarResposta(AG.salvo.ler(d.grupo, d.chave, undefined), novo);
           AG.salvo.aplicarRemoto(d.grupo, d.chave, novo);
           mudou = true;
         });
@@ -393,6 +394,14 @@
     } else if (antes && !antes.feita && depois.feita && depois.por === usuario.id) {
       avisarTexto((depois.feitaPor || "O Gustavo") + " fez a tarefa: “" + cortar(depois.texto, 120) + "”", "#/tarefas", "feita-" + depois.feitaEm);
     }
+  }
+
+  // Resposta nova numa tarefa, escrita no outro aparelho por outra pessoa
+  function avisarResposta(antes, depois) {
+    if (!usuario || antes || !depois || depois.por === usuario.id) return;
+    const t = AG.salvo.ler("tarefasPedidas", depois.tarefa, null);
+    avisarTexto((depois.porNome || "Alguém") + " respondeu" + (t ? " à tarefa “" + cortar(t.texto, 60) + "”" : "") +
+      ": “" + cortar(depois.texto, 120) + "”", "#/tarefas", "resposta-" + depois.em);
   }
 
   function avisarTexto(texto, rota, tag) {
