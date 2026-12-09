@@ -875,6 +875,200 @@ body.sem-login .layout, body.sem-login .chat-abrir, body.sem-login .chat { displ
 /* Tarefa feita: a resposta não fica riscada */
 .tarefa.feita .tarefa-respostas span { text-decoration: none; color: inherit; }
 
+/* ---------- Mapa (globo 3D) ---------- */
+.uni-mapa-link { margin: 6px 0 0; font-weight: 700; }
+.mapa-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+.mapa-principal { position: relative; min-width: 0; }
+.mapa-palco {
+  position: relative; height: clamp(520px, calc(100vh - 220px), 860px); border-radius: 14px; overflow: hidden;
+  /* espaço: o globo aparece no meio das estrelas */
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, #fff9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 64%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 82%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 40%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 22% 55%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 30%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 6%, #fff7 50%, transparent 51%),
+    radial-gradient(ellipse at 50% 45%, #1d3561 0%, #0b1730 48%, #050a15 100%);
+  box-shadow: 0 1px 0 #fff inset, 0 10px 30px -12px #0c1a3180;
+}
+.mapa-palco:fullscreen { border-radius: 0; height: 100%; }
+/* .mapa-palco na frente: o CSS do MapLibre (que carrega depois) põe position: relative */
+.mapa-palco .mapa-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa-canvas canvas:focus-visible { outline: 3px solid var(--ambar); outline-offset: -3px; }
+.mapa-aviso-centro {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center;
+  color: #dfe8f6; font-family: var(--placa); font-size: 22px; letter-spacing: 0.02em; pointer-events: none;
+}
+.mapa-aviso-centro[hidden] { display: none; }
+
+/* Barra de botões em cima do globo */
+.mapa-barra {
+  position: absolute; top: 12px; left: 12px; right: 60px; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
+}
+.mapa-barra > * { pointer-events: auto; }
+.mapa-segmento { display: inline-flex; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px #ffffff33; }
+.mapa-segmento .mapa-botao { border-radius: 0; box-shadow: none; }
+.mapa-botao {
+  font-family: var(--placa); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; line-height: 1;
+  color: #eaf1fb; background: #0c1a31d9; border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer;
+  box-shadow: 0 0 0 1px #ffffff33; backdrop-filter: blur(4px);
+}
+.mapa-botao:hover { background: #1b2f55f0; }
+.mapa-botao[aria-pressed="true"] { background: var(--ambar); color: var(--flap); }
+.mapa-botao:focus-visible, .mapa-pin-ponto:focus-visible, .mapa-aero-tag:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+
+/* Legenda */
+.mapa-legenda {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2; margin: 0; padding: 8px 12px; border-radius: 10px;
+  background: #0c1a31d9; color: #dfe8f6; font-size: 12.5px; line-height: 1.35; box-shadow: 0 0 0 1px #ffffff26;
+  backdrop-filter: blur(4px); pointer-events: none;
+}
+.mapa-legenda p { margin: 3px 0; display: flex; align-items: center; gap: 8px; }
+.leg-pin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; flex: none; }
+.leg-common { background: var(--passaporte); }
+.leg-reserva { background: #7b889c; }
+.leg-aero { font-size: 12px; width: 16px; text-align: center; color: var(--ambar); }
+.leg-linha { width: 16px; border-top: 2px dashed #ffffffcc; flex: none; }
+
+/* Pinos das faculdades (o elemento tem tamanho zero: fica no ponto exato) */
+.mapa-pin { width: 0; height: 0; }
+.mapa-pin-ponto {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+  background: var(--passaporte); color: #fff; font: 700 0px/1 var(--placa); overflow: hidden;
+  box-shadow: 0 1px 4px #0009; transition: width 0.15s, height 0.15s, font-size 0.15s, background 0.15s;
+}
+.pin-reserva .mapa-pin-ponto { background: #7b889c; }
+.z-medio .mapa-pin-ponto { width: 24px; height: 24px; font-size: 14px; }
+.z-medio .pin-reserva .mapa-pin-ponto { width: 18px; height: 18px; font-size: 11px; }
+.mapa-pin-nome {
+  position: absolute; left: 16px; top: 0; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  font-family: var(--placa); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; color: #fff;
+  background: #0c1a31cc; padding: 2px 7px; border-radius: 5px; display: none;
+}
+.z-medio .mapa-pin-nome { left: 18px; }
+.z-perto .mapa-pin-nome, .mapa-pin.destaque .mapa-pin-nome, .mapa-pin.selecionado .mapa-pin-nome,
+.mapa-pin:hover .mapa-pin-nome, .mapa-pin:focus-within .mapa-pin-nome { display: block; }
+.mapa-pin.destaque, .mapa-pin.selecionado, .mapa-pin:hover { z-index: 5; }
+.mapa-pin.destaque .mapa-pin-ponto, .mapa-pin:hover .mapa-pin-ponto { background: var(--azul); }
+.mapa-pin.selecionado .mapa-pin-ponto {
+  width: 30px; height: 30px; font-size: 16px; background: var(--ambar); color: var(--flap);
+  box-shadow: 0 0 0 4px #ffc23366, 0 2px 8px #000a;
+}
+.mapa-pin.selecionado .mapa-pin-nome { left: 22px; background: var(--ambar); color: var(--flap); }
+
+/* Aeroportos */
+.mapa-aero { width: 0; height: 0; }
+.mapa-aero-ponto {
+  position: absolute; left: 0; top: 0; width: 7px; height: 7px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--ambar); box-shadow: 0 0 0 2px var(--flap);
+}
+.mapa-aero-tag {
+  position: absolute; left: 0; bottom: 6px; transform: translateX(-50%); white-space: nowrap; cursor: pointer;
+  font-family: var(--placa); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; line-height: 1;
+  color: var(--ambar); background: var(--flap); border: 1px solid #ffc23366; border-radius: 4px; padding: 4px 6px;
+  display: none;
+}
+.mapa-aero-icone { font-size: 11px; }
+.z-medio .mapa-aero-tag, .mapa-casa .mapa-aero-tag, .mapa-aero.selecionado .mapa-aero-tag { display: block; }
+.mapa-aero-tag:hover, .mapa-aero.selecionado .mapa-aero-tag { background: var(--ambar); color: var(--flap); }
+.mapa-casa .mapa-aero-ponto { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 0 3px #2e8a57; }
+.mapa-casa .mapa-aero-tag { color: #fff; background: #2e8a57; border-color: #ffffff66; }
+/* Longe (mundo, EUA inteiro) os aeroportos somem para não confundir com as faculdades */
+.mapa-palco:not(.z-medio) .mapa-aero:not(.mapa-casa):not(.selecionado):not(.da-escolhida) { display: none; }
+.sem-aeroportos .mapa-aero:not(.mapa-casa):not(.selecionado):not(.da-escolhida) { display: none; }
+.mapa-aero.da-escolhida .mapa-aero-tag { display: block; }
+.estilo-ruas .mapa-pin-nome { background: #1b2f55; }
+
+/* Cartão de detalhes: em cima do globo, à direita (no computador) */
+.mapa-cartao {
+  position: absolute; top: 60px; right: 12px; z-index: 4; width: 360px; max-height: calc(100% - 80px); overflow: auto;
+  background: var(--cartao); border-radius: 12px; padding: 16px 18px; box-shadow: 0 12px 34px -10px #000c;
+  border-top: 5px solid var(--ambar);
+}
+.mapa-cartao[hidden] { display: none; }
+.mapa-cartao-topo { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.mapa-cartao-sobre { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-suave); }
+.mapa-cartao-titulo { margin: 2px 0 0; font-family: var(--placa); font-weight: 700; font-size: 27px; line-height: 1.05; color: var(--passaporte); }
+.mapa-cartao-titulo:focus { outline: none; }
+.mapa-cartao-sub { margin: 4px 0 0; color: var(--tinta-suave); }
+.mapa-fechar {
+  font: inherit; font-size: 24px; line-height: 1; width: 36px; height: 36px; flex: none; cursor: pointer;
+  border: 1px solid var(--linha); border-radius: 8px; background: #fff; color: var(--tinta-suave);
+}
+.mapa-fechar:hover { background: #f3f6fb; color: var(--tinta); }
+.mapa-cartao-status { margin: 10px 0 0; }
+.mapa-fatos { margin: 12px 0 0; display: grid; gap: 10px; }
+.mapa-fato dt { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tinta-suave); }
+.mapa-fato dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.mapa-link {
+  font: inherit; font-weight: 700; color: var(--azul); background: none; border: 0; padding: 0; cursor: pointer;
+  text-align: left; text-decoration: underline; text-underline-offset: 0.18em;
+}
+.mapa-quem { margin: 0; padding: 0 0 0 18px; }
+.mapa-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mapa-acoes .botao { font-size: 14px; padding: 8px 12px; }
+.mapa-externos { margin: 12px 0 0; font-size: 14px; }
+
+/* Lista ao lado */
+.mapa-lado { display: grid; gap: 8px; min-width: 0; }
+.mapa-busca { min-width: 0; width: 100%; }
+.mapa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mapa-chips .filtro {
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 5px 10px; border-radius: 999px;
+  background: #fff; color: var(--passaporte); border: 1px solid var(--linha);
+}
+.mapa-chips .filtro.ativo { background: var(--passaporte); color: #fff; border-color: var(--passaporte); }
+.mapa-lista {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 4px;
+  max-height: calc(clamp(520px, calc(100vh - 220px), 860px) - 120px); overflow-y: auto;
+}
+.mapa-item {
+  width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  font: inherit; text-align: left; cursor: pointer; padding: 7px 10px; border-radius: 8px;
+  background: var(--cartao); border: 1px solid var(--linha-suave); color: var(--tinta);
+}
+.mapa-item:hover { border-color: var(--linha); background: #f6f9fd; }
+.mapa-item.ativo { border-color: var(--ambar); box-shadow: 0 0 0 2px #ffc23380; }
+.mapa-item-num {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 14px/1 var(--placa); color: #fff; background: var(--passaporte);
+}
+.mapa-item-num.pin-reserva { background: #7b889c; }
+.mapa-item-texto { display: grid; min-width: 0; }
+.mapa-item-texto strong { font-size: 15px; line-height: 1.2; }
+.mapa-item-texto small { font-size: 12.5px; color: var(--tinta-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapa-item-aero {
+  font: 700 12px/1 var(--placa); letter-spacing: 0.06em; color: var(--ambar); background: var(--flap);
+  padding: 4px 5px; border-radius: 4px;
+}
+.mapa-sem-posicao { margin: 4px 0 0; font-size: 13px; color: var(--tinta-suave); }
+.mapa-sem-posicao:empty { display: none; }
+
+/* Controles do MapLibre combinando com o site */
+.mapa-palco .maplibregl-ctrl-group { border-radius: 8px; }
+.mapa-palco .maplibregl-ctrl-attrib { font-size: 11px; }
+
+@media (max-width: 1180px) {
+  .mapa-layout { grid-template-columns: 1fr; }
+  .mapa-lista { max-height: 360px; }
+}
+@media (max-width: 760px) {
+  .mapa-palco { height: 62vh; min-height: 420px; border-radius: 10px; }
+  .mapa-barra { right: 54px; }
+  .mapa-botao { font-size: 15px; padding: 8px 10px; }
+  .mapa-legenda { display: none; }
+  /* No celular o cartão vai para baixo do globo */
+  .mapa-cartao { position: static; width: auto; max-height: none; margin-top: 12px; box-shadow: 0 4px 16px -8px #0008; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapa-pin-ponto { transition: none; }
+}
+
 /* ---------- Aprovações ---------- */
 .aprov-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 900px; }
 .aprov-item {
